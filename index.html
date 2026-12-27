@@ -1,1087 +1,2650 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сюжет ролевой @ecllow</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #090E1C;
-      --line: rgba(148, 163, 184, 0.22);
-      --text: #E5ECF6;
-      --text-soft: #9FB0C7;
-      --lime: #A3E635;
-      --green: #34D399;
-      --blue: #38BDF8;
-      --cyan: #22D3EE;
-      --violet: #A78BFA;
-
-      /* Палитра для Главы III (с картинки) */
-      --ch3-bg: #081910;
-      --ch3-red: #E42217;
-      --ch3-lime: #A9ED3D;
-      --ch3-green: #34CD3F;
-
-      --font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: var(--font-body);
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    /* Шапка */
-    .hero {
-      background:
-        radial-gradient(circle at 85% 15%, rgba(124, 58, 237, 0.3), transparent 48%),
-        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.22), transparent 52%),
-        linear-gradient(160deg, #070B16 0%, #0E1A2F 58%, #12152E 100%);
-      padding: 36px 20px 26px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
-    }
-
-    .hero h1 {
-      font-family: var(--font-display);
-      font-size: clamp(26px, 7.5vw, 40px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.08;
-      text-transform: uppercase;
-      color: #FFFFFF;
-      margin-bottom: 10px;
-    }
-    .hero h1 span { color: var(--lime); }
-
-    .hero-genres {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--blue);
-      line-height: 1.5;
-      max-width: 640px;
-      margin-bottom: 10px;
-    }
-
-    .hero-copyright {
-      font-size: 11px;
-      color: #7D90AA;
-      line-height: 1.45;
-      max-width: 640px;
-      font-style: italic;
-    }
-
-    /* Навигация */
-    .nav-wrap {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(9, 14, 28, 0.94);
-      backdrop-filter: blur(12px);
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .nav {
-      display: flex;
-      gap: 6px;
-      max-width: 680px;
-      margin: 0 auto;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .nav::-webkit-scrollbar { display: none; }
-
-    .nav-btn {
-      flex: 1 0 auto;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: transparent;
-      color: var(--text-soft);
-      font-family: var(--font-display);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      padding: 9px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    .nav-btn.active {
-      background: var(--lime);
-      border-color: var(--lime);
-      color: #07110C;
-    }
-
-    .view { display: none; animation: fadeIn 0.25s ease; }
-    .view.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Живое вступление */
-    .intro-world {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 24px 20px 8px;
-    }
-    .intro-world p {
-      font-size: 14.5px;
-      color: #DCE7F5;
-      line-height: 1.6;
-      margin-bottom: 10px;
-    }
-    .intro-world p.welcome {
-      color: var(--text-soft);
-      font-size: 13.5px;
-    }
-
-    /* Список глав */
-    .toc-wrap {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 14px 20px 12px;
-    }
-    .toc-title {
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--green);
-      margin-bottom: 10px;
-    }
-    .toc-list {
-      display: flex;
-      flex-direction: column;
-      border-top: 1px solid var(--line);
-    }
-    .toc-card {
-      display: block;
-      text-decoration: none;
-      color: inherit;
-      padding: 15px 4px;
-      border-bottom: 1px solid var(--line);
-      transition: background 0.2s ease, padding-left 0.2s ease;
-    }
-    .toc-card:active {
-      background: rgba(52, 211, 153, 0.08);
-      padding-left: 10px;
-    }
-    .toc-card-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 3px;
-    }
-    .toc-num {
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--lime);
-    }
-    .toc-arrow { color: var(--violet); font-weight: 700; font-size: 16px; }
-    .toc-name {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin-bottom: 3px;
-      line-height: 1.25;
-    }
-    .toc-desc {
-      font-size: 13.5px;
-      color: var(--text-soft);
-      line-height: 1.48;
-    }
-
-    /* Полноширинные секции глав */
-    .band {
-      padding: 34px 20px;
-      border-top: 1px solid var(--line);
-    }
-    .band-inner { max-width: 680px; margin: 0 auto; }
-
-    .band.dark { background: var(--bg); }
-    .band.green {
-      background: linear-gradient(175deg, #0D221B 0%, #091517 100%);
-      border-top-color: rgba(52, 211, 153, 0.28);
-    }
-    /* Глава III — кислотная палитра с картинки */
-    .band.fallen {
-      background:
-        radial-gradient(circle at 92% 8%, rgba(228, 34, 23, 0.24), transparent 46%),
-        radial-gradient(circle at 6% 90%, rgba(52, 205, 63, 0.16), transparent 50%),
-        var(--ch3-bg);
-      border-top: 2px solid var(--ch3-red);
-    }
-    .band.blue {
-      background: linear-gradient(175deg, #0E213C 0%, #091122 100%);
-      border-top-color: rgba(56, 189, 248, 0.3);
-    }
-    /* Глава V — фиолетовая */
-    .band.violet {
-      background: linear-gradient(175deg, #1B1233 0%, #0C0E1E 100%);
-      border-top-color: rgba(167, 139, 250, 0.38);
-    }
-
-    .chapter-num {
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--lime);
-      margin-bottom: 6px;
-    }
-    .band.fallen .chapter-num { color: var(--ch3-red); }
-    .band.blue .chapter-num { color: var(--blue); }
-    .band.violet .chapter-num { color: var(--violet); }
-
-    .chapter-title {
-      font-family: var(--font-display);
-      font-size: clamp(23px, 6.2vw, 31px);
-      font-weight: 800;
-      line-height: 1.12;
-      color: #FFFFFF;
-      margin-bottom: 8px;
-    }
-    .band.fallen .chapter-title { color: var(--ch3-lime); }
-
-    .chapter-lead {
-      font-size: 14px;
-      color: var(--text-soft);
-      font-weight: 500;
-      margin-bottom: 16px;
-    }
-    .band.fallen .chapter-lead { color: #CBE5C9; }
-
-    .quote-note {
-      font-size: 13.5px;
-      font-style: italic;
-      padding: 10px 0 10px 14px;
-      border-left: 3px solid var(--violet);
-      margin: 10px 0 18px;
-      color: #CBD5E1;
-    }
-
-    /* Раскрывающиеся подпункты */
-    .sub-list {
-      border-top: 1px solid var(--line);
-      margin-top: 10px;
-    }
-    .band.fallen .sub-list {
-      border-top-color: rgba(169, 237, 61, 0.25);
-    }
-    .sub-item {
-      border-bottom: 1px solid var(--line);
-    }
-    .band.fallen .sub-item {
-      border-bottom-color: rgba(52, 205, 63, 0.22);
-    }
-
-    .acc-btn {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: #FFFFFF;
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 700;
-      padding: 14px 2px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-align: left;
-      cursor: pointer;
-      gap: 12px;
-      line-height: 1.3;
-    }
-    .acc-icon {
-      font-size: 22px;
-      font-weight: 600;
-      line-height: 1;
-      color: var(--lime);
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-    .band.fallen .acc-icon { color: var(--ch3-red); }
-    .band.blue .acc-icon { color: var(--blue); }
-    .band.violet .acc-icon { color: var(--violet); }
-    .acc-btn[aria-expanded="true"] .acc-icon { transform: rotate(45deg); }
-
-    .acc-panel {
-      display: none;
-      padding: 0 2px 16px;
-      font-size: 14.5px;
-      font-weight: 500;
-      line-height: 1.62;
-      color: var(--text);
-    }
-    .acc-panel.open { display: block; }
-    .acc-panel p { margin-bottom: 10px; }
-    .acc-panel h4 {
-      font-family: var(--font-display);
-      font-size: 12.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin: 14px 0 6px;
-      color: var(--lime);
-    }
-    .acc-panel ul { padding-left: 18px; margin: 6px 0 12px; }
-    .acc-panel li { margin-bottom: 6px; }
-
-    /* Отсылка к справочнику */
-    .lore-ref-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin: 8px 6px 10px 0;
-      padding: 7px 12px;
-      background: rgba(167, 139, 250, 0.14);
-      border: 1px solid rgba(167, 139, 250, 0.45);
-      border-radius: 999px;
-      color: #DDD6FE;
-      font-family: var(--font-body);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Возврат к списку глав */
-    .back-top-row {
-      margin-top: 22px;
-      padding-top: 14px;
-      display: flex;
-      justify-content: flex-end;
-    }
-    .back-top-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--blue);
-      font-family: var(--font-display);
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-    }
-    .band.fallen .back-top-btn {
-      background: rgba(228, 34, 23, 0.16);
-      border-color: var(--ch3-red);
-      color: var(--ch3-lime);
-    }
-
-    /* Роли Ордена */
-    .role-item {
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(169, 237, 61, 0.2);
-    }
-    .role-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 3px;
-    }
-    .role-name {
-      font-family: var(--font-display);
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ch3-lime);
-    }
-    .role-slots {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ch3-red);
-    }
-
-    /* Справочник */
-    .info-section-head {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 28px 20px 8px;
-    }
-    .info-section-head h2 {
-      font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .info-section-head.green-head h2 { color: var(--lime); }
-    .info-section-head.blue-head h2 { color: var(--blue); }
-    .info-section-head p {
-      font-size: 13.5px;
-      color: var(--text-soft);
-    }
-    .info-section-head p.collab-line {
-      color: var(--lime);
-      font-weight: 600;
-      margin-top: 4px;
-    }
-
-    .lore-list {
-      max-width: 680px;
-      margin: 6px auto 0;
-      padding: 0 20px 10px;
-    }
-    .lore-item {
-      border-bottom: 1px solid var(--line);
-    }
-    .chapter-tag {
-      display: inline-block;
-      margin-bottom: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--blue);
-    }
-
-    /* Шаги «Как вступить» со стрелочками */
-    .step-line {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-    .step-arrow {
-      color: var(--lime);
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-    .small-note {
-      font-size: 12.5px;
-      color: var(--text-soft);
-      margin-top: 10px;
-      font-style: italic;
-    }
-
-    /* Чистый список правил БЕЗ прямоугольников */
-    .rule-item {
-      padding: 8px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
-      font-size: 14px;
-      line-height: 1.55;
-    }
-    .rule-item:last-of-type { border-bottom: none; }
-    .rule-key {
-      color: var(--cyan);
-      font-weight: 700;
-    }
-    .rule-more {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--violet);
-      font-weight: 600;
-    }
-
-    /* Кнопки */
-    .cta-row {
-      max-width: 680px;
-      margin: 20px auto 38px;
-      padding: 0 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .cta-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-family: var(--font-display);
-      font-size: 12.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-    }
-    .cta-btn.primary { background: var(--lime); color: #07110C; }
-    .cta-btn.secondary {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--blue);
-    }
-
-    /* Коротко о сюжете */
-    .summary-body h3 {
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--green);
-      margin: 20px 0 8px;
-    }
-    .summary-body p {
-      margin-bottom: 12px;
-      font-size: 15px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 24px 20px 38px;
-      font-size: 12px;
-      color: var(--text-soft);
-      border-top: 1px solid var(--line);
-    }
-  </style>
-</head>
-<body>
-
-  <header class="hero">
-    <h1>Сюжет ролевой <span>@ecllow</span></h1>
-    <p class="hero-genres">Жанры: соларпанк, киберпанк, социальная антиутопия, технотриллер, закрытая академия, научная фантастика, психологический хоррор, клокпанк, политическая драма.</p>
-    <p class="hero-copyright">*Сюжет и его оформление принадлежат @ecllow. Это оригинальная разработка и уникальное оформление — использование только с обязательной отметкой автора.</p>
-  </header>
-
-  <div class="nav-wrap">
-    <nav class="nav" aria-label="Разделы">
-      <button class="nav-btn active" data-tab="chapters">Главы сюжета</button>
-      <button class="nav-btn" data-tab="info">Справочник</button>
-      <button class="nav-btn" data-tab="summary">Коротко о сюжете</button>
-    </nav>
-  </div>
-
-  <!-- ВКЛАДКА 1: ГЛАВЫ СЮЖЕТА -->
-  <main id="tab-chapters" class="view active">
-
-    <section class="intro-world">
-      <p>Мир, переживший катастрофу и собравший себя заново. Здесь нельзя не учиться, а за здоровье приходится отрабатывать государству. В Центре цветут сады под чистым небом, на Западе вечная ночь под куполом, на Севере лёд, а за всем этим следят закрытые архивы.</p>
-      <p class="welcome">Добро пожаловать в ecllow!</p>
-    </section>
-
-    <section id="chapters-toc" class="toc-wrap">
-      <div class="toc-title">Список глав</div>
-      <div class="toc-list">
-        <a class="toc-card" href="#ch1">
-          <div class="toc-card-top"><span class="toc-num">Глава I</span><span class="toc-arrow">↓</span></div>
-          <div class="toc-name">Мир, переживший собственное будущее</div>
-          <div class="toc-desc">Устройство альтернативной современности, Великая Катастрофа и Золотые Шипы. Пять климатических секторов, транспорт и технократическая власть.</div>
-        </a>
-        <a class="toc-card" href="#ch2">
-          <div class="toc-card-top"><span class="toc-num">Глава II</span><span class="toc-arrow">↓</span></div>
-          <div class="toc-name">Образование как высший закон</div>
-          <div class="toc-desc">Обязательная квалификация, ярусная структура Центральной академии и закрытые научные отделы. Внутренняя автономия системы и истоки бунтарского движения.</div>
-        </a>
-        <a class="toc-card" href="#ch3">
-          <div class="toc-card-top"><span class="toc-num" style="color: #E42217;">Глава III</span><span class="toc-arrow" style="color: #A9ED3D;">↓</span></div>
-          <div class="toc-name">Орден утраченной формы</div>
-          <div class="toc-desc">История радикального культа прошлого, личность Мити и эстетика барокко с клокпанком. Иерархия Первого контура, внутренние конфликты и угроза государству.</div>
-        </a>
-        <a class="toc-card" href="#ch4">
-          <div class="toc-card-top"><span class="toc-num">Глава IV</span><span class="toc-arrow">↓</span></div>
-          <div class="toc-name">За пределами Земли</div>
-          <div class="toc-desc">Секретная первая экспедиция, происхождение Фиолетовой инфекции и цена вакцины. Космическая инфраструктура и политические тайны закрытых архивов.</div>
-        </a>
-        <a class="toc-card" href="#ch5">
-          <div class="toc-card-top"><span class="toc-num">Глава V</span><span class="toc-arrow">↓</span></div>
-          <div class="toc-name">Информационная война и цена цифровой свободы</div>
-          <div class="toc-desc">Единая цифровая сеть, гиперреальность и уязвимость цифровой личности. Правовые границы технологий и борьба за контроль над информацией.</div>
-        </a>
-      </div>
-    </section>
-
-    <!-- ГЛАВА I -->
-    <section id="ch1" class="band dark">
-      <div class="band-inner">
-        <div class="chapter-num">Глава I</div>
-        <h2 class="chapter-title">Мир, переживший собственное будущее</h2>
-        <p class="chapter-lead">Общее мироустройство, предыстория, климатические секторы, государство, экономика и повседневная жизнь.</p>
-        <div class="quote-note">
-          Высокотехнологичное общество не подразумевает полного исчезновения старых культурных направлений. Само по себе увлечение прошлым не запрещено. Государство даже поощряет сохранение культурного наследия, пока оно не превращается в политическую идеологию, направленную против существующего строя.
-        </div>
-
-        <div class="sub-list">
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>1.1. Современность</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Действие происходит в альтернативной современности, в которой человечество достигло значительно более высокого уровня научного и технологического развития. Искусственный интеллект, биоинженерия, робототехника, космические путешествия, виртуальная реальность и управление климатом давно перестали быть исключительно предметами научной фантастики и стали неотъемлемой частью человеческого существования.</p>
-              <p>Города наполнены многоуровневыми транспортными магистралями, вертикальными садами, автоматизированными предприятиями, искусственными водоёмами, исследовательскими комплексами и жилыми сооружениями. Официально общество придерживается идеологии соларпанка, но на практике уровень жизни сильно различается в зависимости от региона, образования и статуса.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>1.2. Великая Катастрофа</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Несколько десятилетий назад в ходе космической программы был обнаружен биологический материал неизвестного происхождения. Одновременно защитный атмосферный слой начал истончаться, и над несколькими регионами появился густой фиолетовый туман, сопровождавшийся опасным заболеванием и изменением экосистем.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>1.3. Золотые Шипы</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Экспериментальные климатические стабилизаторы с золотистым свечением образовали энергетические барьеры и остановили катастрофу, разделив территории на отдельные климатические зоны. Значительная часть объявленных утраченными архивов сохранилась у высших государственных структур.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>1.4. Климатические колонны</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Гигантские цилиндрические конструкции с подвижными кольцами и системами очистки атмосферы. Управление ведётся из Центрального сектора; любое самостоятельное вмешательство запрещено.</p>
-              <button class="lore-ref-btn" data-open-lore="columns">→ Подробнее в Справочнике</button>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>1.5. Территориальное устройство</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <h4>Северный сектор — вечная зима</h4>
-              <p>Лёд, утеплённые переходы, подземные улицы, зависимость от теплиц и вертикальных ферм. Важнейший промышленный и научный регион.</p>
-              <h4>Южный сектор — вечное лето</h4>
-              <p>Солнечные электростанции, ботанические комплексы, аграрные предприятия, биотехнологии и курортные зоны.</p>
-              <h4>Восточный сектор — вечные дожди</h4>
-              <p>Гидроэнергетика, фармацевтика, оранжереи, каналы и развитая культурная среда.</p>
-              <h4>Западный сектор — вечная ночь</h4>
-              <p>Огромный бронированный купол, снаружи покрытый солнечными панелями. Эстетика киберпанка, цифровые технологии и ночная экономика.</p>
-              <h4>Центральный сектор — идеальный климат</h4>
-              <p>Единственная зона с естественной сменой дня и ночи. Постоянное проживание запрещено всем — здесь только учреждения, академия, правительство и штабы корпораций.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>1.6. Устройство городов</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Высокоскоростные поезда, транзитные станции на границах секторов, автономные такси и подземные маршруты. Технократическое государство, где частный бизнес развивается рядом с госконтролем и подпольным рынком (курение официально запрещено).</p>
-              <button class="lore-ref-btn" data-open-lore="transport">→ Подробнее о транспорте</button>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>Культурный ретроквартал и эстетика</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Ретроквартал, вдохновлённый 1960–1970-ми годами: джазовые клубы, музыкальные магазины, небольшие театры, винтажные рестораны, антикварные лавки и мастерские.</p>
-            </div>
-          </div>
-        </div>
-        <div class="back-top-row"><a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a></div>
-      </div>
-    </section>
-
-    <!-- ГЛАВА II -->
-    <section id="ch2" class="band green">
-      <div class="band-inner">
-        <div class="chapter-num">Глава II</div>
-        <h2 class="chapter-title">Образование как высший закон</h2>
-        <p class="chapter-lead">Закрытая академическая система, обязательное образование, исследовательская деятельность, государственное распределение и политическая борьба.</p>
-
-        <div class="sub-list">
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>2.1. Возникновение образовательной идеологии</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>После Великой катастрофы стране не хватало специалистов. Образование стало высшей гражданской обязанностью — отказаться от него до получения квалификации нельзя.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>2.2. Закон об обязательной квалификации</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Не поступившие в университет направляются в колледжи и технические училища. Совмещать обязательную учёбу с полноценной работой запрещено, стипендия минимальна.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>2.3. Центральный образовательный комплекс</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <h4>Нижние ярусы — школы</h4>
-              <p>Базовые дисциплины плюс экология, цифровая грамотность, история катастрофы и устройство государства.</p>
-              <h4>Средние ярусы — университеты</h4>
-              <p>Конкуренция факультетов, междисциплинарные проекты и связи с корпорациями.</p>
-              <button class="lore-ref-btn" data-open-lore="students">→ Подробнее о студенческой жизни</button>
-              <h4>Верхние ярусы — магистратура и аспирантура</h4>
-              <p>Индивидуальные исследования, диссертации и государственные проекты.</p>
-              <h4>Высшие ярусы — доктора наук и власть</h4>
-              <p>Закрытые заседания, распределение финансирования и ярус представителей власти.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>2.4. Академия научных исследований</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Климат, фармацевтика, ИИ, биоинженерия, космос, виртуальная реальность и отдел закрытых исследований с ограниченным допуском.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>2.5. Принцип закрытости академии</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Всё происходящее внутри академии остаётся внутри академии. Закрытые комиссии порождают коррупцию и фаворитизм, но вне кампуса правила строже.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>2.6. Возникновение бунтарского движения</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Изначально разрозненные группы недовольства обязательным образованием и контролем. После радикализации Ордена власти стали подозревать любых несогласных.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>Факультеты Центральной академии</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <ul>
-                <li>Инженерии, архитектуры и климатических технологий.</li>
-                <li>Медицины, фармацевтики и биологии.</li>
-                <li>Информатики, ИИ и цифровой безопасности.</li>
-                <li>Космических исследований и аэрокосмической инженерии.</li>
-                <li>Госуправления, права и политологии.</li>
-                <li>Экономики, предпринимательства и финансов.</li>
-                <li>Истории, культуры, искусства и гуманитарных наук.</li>
-                <li>Психологии, коммуникаций и социальных исследований.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div class="back-top-row"><a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a></div>
-      </div>
-    </section>
-
-    <!-- ГЛАВА III — КИСЛОТНАЯ ПАЛИТРА -->
-    <section id="ch3" class="band fallen">
-      <div class="band-inner">
-        <div class="chapter-num">Глава III</div>
-        <h2 class="chapter-title">Орден утраченной формы</h2>
-        <p class="chapter-lead">Реалистичный психологический хоррор, религиозный фанатизм, клокпанк, культ прошлого и общественное противостояние.</p>
-
-        <div class="sub-list">
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.1. Предпосылки возникновения Ордена</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Ощущение, что прогресс лишает человека индивидуальности, породило движения сохранения наследия — одно из них переросло в радикальный культ.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.2. Основатель Ордена</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Митя — бывший учёный с доступом к закрытым архивам. Увлечён французской культурой, Возрождением, барокко и театром; критика технологий переросла в разрушительную идеологию.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.3. От культурного общества к радикальному культу</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Из кружка любителей истории Орден превратился в запрещённую авторитарную организацию с принуждением, исчезновениями людей и преступлениями.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.4. Философия утраченной формы</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Цель — Великое возвращение. Используются элементы алхимии и гримуаров XVII–XVIII веков, но настоящей магии в мире ролевой не существует.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.5. Эстетика и внутреннее пространство</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Французское барокко, Возрождение и клокпанк. Внутреннее сообщество называется Первый контур.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.6. Местонахождение</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Старый архитектурный комплекс в одном из исторических районов Западного сектора. Точное место неизвестно.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.7. Иерархия Ордена</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <div class="role-item"><div class="role-head"><span class="role-name">Первый голос</span><span class="role-slots">1/1</span></div><p>Митя — основатель и идеолог.</p></div>
-              <div class="role-item"><div class="role-head"><span class="role-name">Правая рука пророка</span><span class="role-slots">1/1</span></div><p>Второе лицо в иерархии; внутренние дела Первого контура.</p></div>
-              <div class="role-item"><div class="role-head"><span class="role-name">Мастера</span><span class="role-slots">0/5</span></div><p>Дисциплина, решения руководства и церемонии.</p></div>
-              <div class="role-item"><div class="role-head"><span class="role-name">Техники</span><span class="role-slots">0/5</span></div><p>Техническое обеспечение существования Двора.</p></div>
-              <div class="role-item"><div class="role-head"><span class="role-name">Хранители</span><span class="role-slots">0/2</span></div><p>Архивы, переводы, хроники Двора.</p></div>
-              <div class="role-item"><div class="role-head"><span class="role-name">Новички</span><span class="role-slots">неограничено</span></div><p>Нижняя ступень иерархии.</p></div>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.8. Переход от идеологии к психологическому хоррору</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Под видом духовного очищения оправдываются жестокость и преступления, включая вампирическую символику и каннибалистические убеждения.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.9. Основные внутренние конфликты</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p><strong>Вера против действительности</strong>, <strong>граница жестокости</strong>, <strong>зависимость от прогресса</strong> и <strong>следы преступлений</strong>, привлекающие внимание следователей и журналистов.</p>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>3.10. Орден как угроза государству</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <p>Преступления, антигосударственная идеология и секретные документы, которые хранятся у Мити — они не обязательно поддельны.</p>
-            </div>
-          </div>
-        </div>
-        <div class="back-top-row"><a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a></div>
-      </div>
-    </section>
-
-    <!-- ГЛАВА IV -->
-    <section id="ch4" class="band blue">
-      <div class="band-inner">
-        <div class="chapter-num">Глава IV</div>
-        <h2 class="chapter-title">За пределами Земли</h2>
-        <p class="chapter-lead">Космическая экспансия, исчезнувшая цивилизация, неизвестный вирус, медицинская экономика и государственные исследовательские программы.</p>
-
-        <div class="sub-list">
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>4.1. Первая экспедиция и неизвестная цивилизация</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Экспедиция нашла остатки сооружений неизвестной цивилизации и потерпела аварию; возвращаемый модуль доставил образцы с вирусом.</p></div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>4.2. Происхождение вируса — фиолетовая инфекция</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Код V-0. Туман и вирус — разные явления: туман связан с загрязнением атмосферы, вирус — отдельный биологический агент.</p></div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>4.3. Заболевание в современной жизни</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Болезнь контролируема, но не уничтожена. Передаётся не от человека к человеку, а от неконтролируемых территорий с туманом.</p></div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>4.4. Разработка вакцины</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Вакцина дорога: необеспеченные граждане могут получить её по договору компенсации с последующей отработкой на государство.</p></div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>4.5. Современная космическая инфраструктура</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel">
-              <ul>
-                <li><strong>Наземные космодромы</strong> — в Южном секторе.</li>
-                <li><strong>Орбитальные станции</strong> и <strong>удалённые комплексы</strong>.</li>
-                <li><strong>Центр управления</strong> — в Центральном секторе.</li>
-              </ul>
-            </div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>4.6. Секретные архивы и последствия открытий</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Отчёты первой экспедиции и записи о Золотых Шипах могут вызвать политический и экономический кризис при обнародовании.</p></div>
-          </div>
-        </div>
-        <div class="back-top-row"><a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a></div>
-      </div>
-    </section>
-
-    <!-- ГЛАВА V — ФИОЛЕТОВАЯ -->
-    <section id="ch5" class="band violet">
-      <div class="band-inner">
-        <div class="chapter-num">Глава V</div>
-        <h2 class="chapter-title">Информационная война и цена цифровой свободы</h2>
-        <p class="chapter-lead">Технотриллер, виртуальная реальность, искусственный интеллект, цифровая личность, государственная безопасность и корпоративное противостояние.</p>
-
-        <div class="sub-list">
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>5.1. Единая цифровая сеть</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Объединяет образование, транспорт, медицину, банки и госуслуги всех секторов. Ошибка в цифровой личности может закрыть доступ ко всему.</p></div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>5.2. Виртуальная реальность и гиперреальность</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Полноценная социальная и экономическая среда с виртуальными городами, университетами, магазинами и концертами.</p></div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>5.3. Опасность технологического развития</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Технологии обгоняют законы: главная проблема — не только ложная информация, но и невозможность доказать подлинность настоящей.</p></div>
-          </div>
-          <div class="sub-item">
-            <button class="acc-btn" aria-expanded="false"><span>5.4. Цифровое законодательство</span><span class="acc-icon">+</span></button>
-            <div class="acc-panel"><p>Защищает данные и идентичность, но допускает ограничение прав в интересах государственной безопасности.</p></div>
-          </div>
-        </div>
-        <div class="back-top-row"><a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ВКЛАДКА 2: СПРАВОЧНИК -->
-  <section id="tab-info" class="view">
-    <div class="info-section-head green-head">
-      <h2>Дополнительный лор</h2>
-      <p>Подробные справки по устройству мира.</p>
-    </div>
-
-    <div class="lore-list">
-      <div class="lore-item" data-lore-id="transport">
-        <button class="acc-btn" aria-expanded="false"><span>Транспорт и перемещение между секторами</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel">
-          <span class="chapter-tag">Описано в Главе I (п. 1.6)</span>
-          <p>Основное сообщение между секторами — <strong>высокоскоростные поезда</strong>. На границах стоят транзитные станции с проверкой пропусков и фильтрацией воздуха. В городах есть автономные такси, электротранспорт и подземные линии. Цена жилья зависит от расстояния до магистралей в Центр.</p>
-        </div>
-      </div>
-      <div class="lore-item" data-lore-id="columns">
-        <button class="acc-btn" aria-expanded="false"><span>Климатические колонны: устройство и расположение</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel">
-          <span class="chapter-tag">Описано в Главе I (п. 1.4)</span>
-          <p>Гигантские цилиндры на основе Золотых Шипов с подвижными кольцами. Стоят по одной в каждом жилом секторе (Север, Юг, Восток, Запад), пульт управления — в <strong>Центральном секторе</strong>.</p>
-        </div>
-      </div>
-      <div class="lore-item" data-lore-id="students">
-        <button class="acc-btn" aria-expanded="false"><span>Студенческая жизнь и академический рейтинг</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel">
-          <span class="chapter-tag">Описано в Главе II (п. 2.3–2.5)</span>
-          <p>В академии есть кружки, клубы, театр и самоуправление, связанные с корпорациями и ведомствами. Студенты не живут в кампусе, а рейтинг при выпуске строится на проектах, практике и отзывах руководителей.</p>
-        </div>
-      </div>
-      <div class="lore-item" data-lore-id="roles">
-        <button class="acc-btn" aria-expanded="false"><span>Сюжетные роли</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel"><p>Список сюжетных ролей будет добавлен сюда позже.</p></div>
-      </div>
-    </div>
-
-    <div class="info-section-head blue-head">
-      <h2>Информация о группе</h2>
-      <p>Как вступить и самые важные правила.</p>
-      <p class="collab-line">Мы открыты к сотрудничеству и союзам с другими группами.</p>
-    </div>
-
-    <div class="lore-list">
-      <div class="lore-item">
-        <button class="acc-btn" aria-expanded="false"><span>Как вступить</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel">
-          <p>@ecllow — ролевая по Genshin Impact с комфортным коллективом и большим количеством свободных ролей. Сейчас в разработке много интерактивов: экономика для группы и постоянные ивенты.</p>
-          <div class="step-line"><span class="step-arrow">→</span><span>Ознакомься с инфо-каналом <strong>@ecllow</strong>.</span></div>
-          <div class="step-line"><span class="step-arrow">→</span><span>Выбери роль и напиши владельцу <strong>@OWNKKU</strong>.</span></div>
-          <div class="step-line"><span class="step-arrow">→</span><span>Заполни анкету и вливайся в чат.</span></div>
-          <p class="small-note">*Актуальная информация написана в инфо, сверяйтесь там.</p>
-        </div>
-      </div>
-
-      <div class="lore-item">
-        <button class="acc-btn" aria-expanded="false"><span>Правила: Флуд</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel">
-          <div class="rule-item"><span class="rule-key">01.</span> Спам — бан (5+ подряд стикеров/гиф или 3 одинаковых сообщения).</div>
-          <div class="rule-item"><span class="rule-key">04.</span> Слив скринов из ролки или флуда — бан.</div>
-          <div class="rule-item"><span class="rule-key">05.</span> Доксинг (слив личных данных) — вечный бан.</div>
-          <div class="rule-item"><span class="rule-key">08.</span> Неактив 4 дня без причины — бан. Новички без слов первые сутки — удаление.</div>
-          <div class="rule-item"><span class="rule-key">09.</span> Шуточный выход из группы — бан.</div>
-          <div class="rule-item"><span class="rule-key">010.</span> Создание недружелюбной атмосферы — бан.</div>
-          <div class="rule-item"><span class="rule-key">011.</span> «Своя атмосфера» и толпы (3+ человек), игнорирующие чат — бан.</div>
-          <div class="rule-item"><span class="rule-key">1.2.</span> РП-команды против воли участника — варн.</div>
-          <div class="rule-item"><span class="rule-key">1.3.</span> Пиар тгк/тт без предупреждения владельца — варн.</div>
-          <div class="rule-item"><span class="rule-key">Ссоры:</span> публичные разборки запрещены, правило «СТОП» выполняется мгновенно, за ссору — мут обоим.</div>
-          <div class="rule-more">Полный список правил находится в инфо.</div>
-        </div>
-      </div>
-
-      <div class="lore-item">
-        <button class="acc-btn" aria-expanded="false"><span>Правила: Ролевой чат</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel">
-          <div class="rule-item"><span class="rule-key">01.</span> Вы сами берёте ответственность за чтение (возможны кровь, месиво, 18+).</div>
-          <div class="rule-item"><span class="rule-key">02.</span> Посты от 5 телефонных строчек базовым шрифтом.</div>
-          <div class="rule-item"><span class="rule-key">03.</span> Запрещено дробить маленький пост на несколько сообщений.</div>
-          <div class="rule-item"><span class="rule-key">07.</span> Обязательны базовые правила грамматики и пунктуации.</div>
-          <div class="rule-item"><span class="rule-key">010.</span> Заходя за ожидаемую роль, нельзя менять сорола.</div>
-          <div class="rule-item"><span class="rule-key">013.</span> Любые сцены разрешены (блюр по желанию).</div>
-          <div class="rule-more">Полный список правил находится в инфо.</div>
-        </div>
-      </div>
-
-      <div class="lore-item">
-        <button class="acc-btn" aria-expanded="false"><span>Правила: Норма и чистка</span><span class="acc-icon">+</span></button>
-        <div class="acc-panel">
-          <div class="rule-item"><span class="rule-key">Недельная норма:</span> 100 сообщений и 1 большой / 1–2 средних / 5 маленьких постов.</div>
-          <div class="rule-item"><span class="rule-key">За несоблюдение:</span> варн во флуде / варн в ролевой. Нехватка до 2 сообщений прощается; при удалении на чистке можно вернуться 1 раз.</div>
-          <div class="rule-item"><span class="rule-key">Чистка:</span> каждую пятницу в ±20:00 по киевскому времени. Чат закрывается, проверяются активность и список рестов.</div>
-          <div class="rule-more">Полный список правил указан в инфо.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="cta-row">
-      <a class="cta-btn primary" href="https://t.me/ecllow" target="_blank" rel="noopener">Перейти в группу / инфо</a>
-      <a class="cta-btn secondary" href="https://t.me/OWNKKU" target="_blank" rel="noopener">Владелец: @OWNKKU</a>
-    </div>
-  </section>
-
-  <!-- ВКЛАДКА 3: КОРОТКО О СЮЖЕТЕ -->
-  <section id="tab-summary" class="view">
-    <div class="band dark">
-      <div class="band-inner summary-body">
-        <h2 class="chapter-title">Коротко о сюжете</h2>
-        <h3>Общая концепция</h3>
-        <p>Альтернативная высокотехнологичная современность на пересечении соларпанка и социальной антиутопии. Государство даёт возможности для учёбы, науки и бизнеса, но жёстко требует отдачи и полезности.</p>
-        <h3>Мир и климатические секторы</h3>
-        <p>Четыре жилых сектора (вечная зима на Севере, лето на Юге, дожди на Востоке, ночь под куполом на Западе) и идеальный Центральный сектор, где запрещено жить всем без исключения.</p>
-        <h3>Образование и академия</h3>
-        <p>Учиться обязаны все. Не поступившие в Центральную академию идут в колледжи. Работать во время обязательной учёбы нельзя, стипендия минимальна.</p>
-        <h3>Орден утраченной формы</h3>
-        <p>Радикальный культ против технологий в эстетике барокко, Возрождения и клокпанка. Психологический хоррор, фанатизм и реальные преступления.</p>
-        <h3>Космос, медицина и технологии</h3>
-        <p>Орбитальные станции, опасный вирус с дорогой вакциной (доступной в обмен на отработку) и виртуальная гиперреальность, где информация стала главной валютой.</p>
-      </div>
-    </div>
-  </section>
-
-  <footer>@ecllow • Сюжет ролевой</footer>
-
-  <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      const tg = window.Telegram.WebApp;
-      tg.ready();
-      tg.expand();
-      try {
-        tg.setHeaderColor('#090E1C');
-        tg.setBackgroundColor('#090E1C');
-      } catch (e) {}
-    }
-
-    const navBtns = document.querySelectorAll('.nav-btn');
-    const views = {
-      chapters: document.getElementById('tab-chapters'),
-      info: document.getElementById('tab-info'),
-      summary: document.getElementById('tab-summary')
-    };
-
-    function switchTab(target) {
-      navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === target));
-      Object.keys(views).forEach(key => {
-        views[key].classList.toggle('active', key === target);
-      });
-    }
-
-    navBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        switchTab(btn.dataset.tab);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-
-    document.querySelectorAll('.lore-ref-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const loreId = btn.dataset.openLore;
-        switchTab('info');
-        const targetItem = document.querySelector(`.lore-item[data-lore-id="${loreId}"]`);
-        if (targetItem) {
-          const accBtn = targetItem.querySelector('.acc-btn');
-          const panel = targetItem.querySelector('.acc-panel');
-          accBtn.setAttribute('aria-expanded', 'true');
-          panel.classList.add('open');
-          setTimeout(() => {
-            targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 80);
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Сюжет ролевой @ecllow</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #090e1c;
+        --line: rgba(148, 163, 184, 0.22);
+        --text: #e5ecf6;
+        --text-soft: #9fb0c7;
+        --lime: #a3e635;
+        --green: #34d399;
+        --blue: #38bdf8;
+        --cyan: #22d3ee;
+        --violet: #a78bfa;
+        --ch3-bg: #081910;
+        --ch3-red: #e42217;
+        --ch3-lime: #a9ed3d;
+        --ch3-green: #34cd3f;
+        --fd: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+        --fb: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--fb);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+      .hero {
+        background: radial-gradient(circle at 85% 15%, rgba(124, 58, 237, 0.3), transparent 48%),
+          radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.22), transparent 52%),
+          linear-gradient(160deg, #070b16 0%, #0e1a2f 58%, #12152e 100%);
+        padding: 36px 20px 26px;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      }
+      .hero h1 {
+        font-family: var(--fd);
+        font-size: clamp(26px, 7.5vw, 40px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+        text-transform: uppercase;
+        color: #fff;
+        margin-bottom: 10px;
+      }
+      .hero h1 span {
+        color: var(--lime);
+      }
+      .hero-genres {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--blue);
+        line-height: 1.5;
+        max-width: 640px;
+        margin-bottom: 10px;
+      }
+      .hero-copyright {
+        font-size: 11px;
+        color: #7d90aa;
+        line-height: 1.45;
+        max-width: 640px;
+        font-style: italic;
+      }
+      .nav-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(9, 14, 28, 0.94);
+        backdrop-filter: blur(12px);
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        display: flex;
+        gap: 6px;
+        max-width: 680px;
+        margin: 0 auto;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-btn {
+        flex: 1 0 auto;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: transparent;
+        color: var(--text-soft);
+        font-family: var(--fd);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        padding: 9px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .nav-btn.active {
+        background: var(--lime);
+        border-color: var(--lime);
+        color: #07110c;
+      }
+      .view {
+        display: none;
+        animation: fadeIn 0.25s;
+      }
+      .view.active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
         }
-      });
-    });
-
-    document.querySelectorAll('.acc-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const expanded = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!expanded));
-        btn.nextElementSibling.classList.toggle('open', !expanded);
-      });
-    });
-  </script>
-</body>
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .intro-world {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 24px 20px 8px;
+      }
+      .intro-world p {
+        font-size: 14.5px;
+        color: #dce7f5;
+        line-height: 1.6;
+        margin-bottom: 10px;
+      }
+      .intro-world p.welcome {
+        color: var(--text-soft);
+        font-size: 13.5px;
+      }
+      .toc-wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 14px 20px 12px;
+      }
+      .toc-title {
+        font-family: var(--fd);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--green);
+        margin-bottom: 10px;
+      }
+      .toc-list {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--line);
+      }
+      .toc-card {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        padding: 15px 4px;
+        border-bottom: 1px solid var(--line);
+        transition: all 0.2s;
+      }
+      .toc-card:active {
+        background: rgba(52, 211, 153, 0.08);
+        padding-left: 10px;
+      }
+      .toc-card-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 3px;
+      }
+      .toc-num {
+        font-family: var(--fd);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--lime);
+      }
+      .toc-arrow {
+        color: var(--violet);
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .toc-name {
+        font-family: var(--fd);
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 3px;
+        line-height: 1.25;
+      }
+      .toc-desc {
+        font-size: 13.5px;
+        color: var(--text-soft);
+        line-height: 1.48;
+      }
+      .band {
+        padding: 34px 20px;
+        border-top: 1px solid var(--line);
+      }
+      .band-inner {
+        max-width: 680px;
+        margin: 0 auto;
+      }
+      .band.dark {
+        background: var(--bg);
+      }
+      .band.green {
+        background: linear-gradient(175deg, #0d221b 0%, #091517 100%);
+        border-top-color: rgba(52, 211, 153, 0.28);
+      }
+      .band.fallen {
+        background: radial-gradient(circle at 92% 8%, rgba(228, 34, 23, 0.24), transparent 46%),
+          radial-gradient(circle at 6% 90%, rgba(52, 205, 63, 0.16), transparent 50%), var(--ch3-bg);
+        border-top: 2px solid var(--ch3-red);
+      }
+      .band.blue {
+        background: linear-gradient(175deg, #0e213c 0%, #091122 100%);
+        border-top-color: rgba(56, 189, 248, 0.3);
+      }
+      .band.violet {
+        background: linear-gradient(175deg, #1b1233 0%, #0c0e1e 100%);
+        border-top-color: rgba(167, 139, 250, 0.38);
+      }
+      .chapter-num {
+        font-family: var(--fd);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--lime);
+        margin-bottom: 6px;
+      }
+      .fallen .chapter-num {
+        color: var(--ch3-red);
+      }
+      .blue .chapter-num {
+        color: var(--blue);
+      }
+      .violet .chapter-num {
+        color: var(--violet);
+      }
+      .chapter-title {
+        font-family: var(--fd);
+        font-size: clamp(23px, 6.2vw, 31px);
+        font-weight: 800;
+        line-height: 1.12;
+        color: #fff;
+        margin-bottom: 8px;
+      }
+      .fallen .chapter-title {
+        color: var(--ch3-lime);
+      }
+      .chapter-lead {
+        font-size: 14px;
+        color: var(--text-soft);
+        font-weight: 500;
+        margin-bottom: 16px;
+      }
+      .fallen .chapter-lead {
+        color: #cbe5c9;
+      }
+      .quote-note {
+        font-size: 13.5px;
+        font-style: italic;
+        padding: 10px 0 10px 14px;
+        border-left: 3px solid var(--violet);
+        margin: 10px 0 18px;
+        color: #cbd5e1;
+      }
+      .sub-list {
+        border-top: 1px solid var(--line);
+        margin-top: 10px;
+      }
+      .sub-item,
+      .lore-item {
+        border-bottom: 1px solid var(--line);
+      }
+      .fallen .sub-list {
+        border-top-color: rgba(169, 237, 61, 0.25);
+      }
+      .fallen .sub-item {
+        border-bottom-color: rgba(52, 205, 63, 0.22);
+      }
+      .acc-btn {
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-family: var(--fd);
+        font-size: 15px;
+        font-weight: 700;
+        padding: 14px 2px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        cursor: pointer;
+        gap: 12px;
+        line-height: 1.3;
+      }
+      .acc-icon {
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--lime);
+        flex-shrink: 0;
+        transition: transform 0.2s;
+      }
+      .fallen .acc-icon {
+        color: var(--ch3-red);
+      }
+      .blue .acc-icon {
+        color: var(--blue);
+      }
+      .violet .acc-icon {
+        color: var(--violet);
+      }
+      .acc-btn[aria-expanded="true"] .acc-icon {
+        transform: rotate(45deg);
+      }
+      .acc-panel {
+        display: none;
+        padding: 0 2px 16px;
+        font-size: 14.5px;
+        font-weight: 500;
+        line-height: 1.62;
+      }
+      .acc-panel.open {
+        display: block;
+      }
+      .acc-panel p {
+        margin-bottom: 10px;
+      }
+      .acc-panel h4 {
+        font-family: var(--fd);
+        font-size: 12.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin: 14px 0 6px;
+        color: var(--lime);
+      }
+      .lore-ref-btn {
+        display: inline-flex;
+        margin: 8px 6px 10px 0;
+        padding: 7px 12px;
+        background: rgba(167, 139, 250, 0.14);
+        border: 1px solid rgba(167, 139, 250, 0.45);
+        border-radius: 999px;
+        color: #ddd6fe;
+        font-family: var(--fb);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .back-top-row {
+        margin-top: 22px;
+        padding-top: 14px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .back-top-btn {
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        color: var(--blue);
+        font-family: var(--fd);
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+      }
+      .fallen .back-top-btn {
+        background: rgba(228, 34, 23, 0.16);
+        border-color: var(--ch3-red);
+        color: var(--ch3-lime);
+      }
+      .role-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 0 3px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(169, 237, 61, 0.2);
+      }
+      .role-name {
+        font-family: var(--fd);
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--ch3-lime);
+      }
+      .role-slots {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ch3-red);
+      }
+      .info-section-head {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 28px 20px 8px;
+      }
+      .info-section-head h2 {
+        font-family: var(--fd);
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .green-head h2 {
+        color: var(--lime);
+      }
+      .blue-head h2 {
+        color: var(--blue);
+      }
+      .info-section-head p {
+        font-size: 13.5px;
+        color: var(--text-soft);
+      }
+      .info-section-head p.collab-line {
+        color: var(--lime);
+        font-weight: 600;
+        margin-top: 4px;
+      }
+      .lore-list {
+        max-width: 680px;
+        margin: 6px auto 0;
+        padding: 0 20px 10px;
+      }
+      .chapter-tag {
+        display: inline-block;
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--blue);
+      }
+      .step-line {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin-bottom: 8px;
+      }
+      .step-arrow {
+        color: var(--lime);
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .small-note {
+        font-size: 12.5px;
+        color: var(--text-soft);
+        margin-top: 10px;
+        font-style: italic;
+      }
+      .rule-item {
+        padding: 8px 0;
+        border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .rule-item:last-of-type {
+        border-bottom: none;
+      }
+      .rule-key {
+        color: var(--cyan);
+        font-weight: 700;
+      }
+      .rule-more {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--violet);
+        font-weight: 600;
+      }
+      .cta-row {
+        max-width: 680px;
+        margin: 20px auto 38px;
+        padding: 0 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 18px;
+        border-radius: 999px;
+        font-family: var(--fd);
+        font-size: 12.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+      }
+      .cta-btn.primary {
+        background: var(--lime);
+        color: #07110c;
+      }
+      .cta-btn.secondary {
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        color: var(--blue);
+      }
+      .summary-body h3 {
+        font-family: var(--fd);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--green);
+        margin: 20px 0 8px;
+      }
+      .summary-body p {
+        margin-bottom: 12px;
+        font-size: 15px;
+      }
+      footer {
+        text-align: center;
+        padding: 24px 20px 38px;
+        font-size: 12px;
+        color: var(--text-soft);
+        border-top: 1px solid var(--line);
+      }
+      .extra {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 12px;
+        margin: 10px 0;
+      }
+      .extra summary {
+        cursor: pointer;
+        color: var(--violet);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .extra[open] summary {
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <h1>Сюжет ролевой <span>@ecllow</span></h1>
+      <p class="hero-genres">
+        Жанры: соларпанк, киберпанк, социальная антиутопия, технотриллер, закрытая академия, научная
+        фантастика, психологический хоррор, клокпанк, политическая драма.
+      </p>
+      <p class="hero-copyright">
+        *Сюжет и его оформление принадлежат @ecllow. Это оригинальная разработка и уникальное
+        оформление — использование только с обязательной отметкой автора.
+      </p>
+    </header>
+    <div class="nav-wrap">
+      <nav class="nav" aria-label="Разделы">
+        <button class="nav-btn active" data-tab="chapters">Главы сюжета</button
+        ><button class="nav-btn" data-tab="info">Информация</button
+        ><button class="nav-btn" data-tab="summary">Коротко о сюжете</button>
+      </nav>
+    </div>
+    <main id="tab-chapters" class="view active">
+      <section class="intro-world">
+        <p>
+          Мир, переживший катастрофу и собравший себя заново. Здесь нельзя не учиться, а за здоровье
+          приходится отрабатывать государству. В Центре цветут сады под чистым небом, на Западе
+          вечная ночь под куполом, на Севере лёд, а за всем этим следят закрытые архивы.
+        </p>
+        <p class="welcome">Листай главы ниже. Внутри каждой все пункты открываются по нажатию.</p>
+      </section>
+      <section id="chapters-toc" class="toc-wrap">
+        <div class="toc-title">Список глав</div>
+        <div class="toc-list">
+          <a class="toc-card" href="#ch1"
+            ><div class="toc-card-top">
+              <span class="toc-num">Глава I</span><span class="toc-arrow">↓</span>
+            </div>
+            <div class="toc-name">Мир, переживший собственное будущее</div>
+            <div class="toc-desc">
+              Устройство альтернативной современности, Великая Катастрофа и Золотые Шипы. Пять
+              климатических секторов, транспорт и технократическая власть.
+            </div></a
+          >
+          <a class="toc-card" href="#ch2"
+            ><div class="toc-card-top">
+              <span class="toc-num">Глава II</span><span class="toc-arrow">↓</span>
+            </div>
+            <div class="toc-name">Образование как высший закон</div>
+            <div class="toc-desc">
+              Обязательная квалификация, ярусная структура Центральной академии и закрытые научные
+              отделы. Внутренняя автономия системы и истоки бунтарского движения.
+            </div></a
+          >
+          <a class="toc-card" href="#ch3"
+            ><div class="toc-card-top">
+              <span class="toc-num" style="color: #e42217">Глава III</span
+              ><span class="toc-arrow" style="color: #a9ed3d">↓</span>
+            </div>
+            <div class="toc-name">Орден утраченной формы</div>
+            <div class="toc-desc">
+              История радикального культа прошлого, личность Мити и эстетика барокко с клокпанком.
+              Иерархия Первого контура, внутренние конфликты и угроза государству.
+            </div></a
+          >
+          <a class="toc-card" href="#ch4"
+            ><div class="toc-card-top">
+              <span class="toc-num">Глава IV</span><span class="toc-arrow">↓</span>
+            </div>
+            <div class="toc-name">За пределами Земли</div>
+            <div class="toc-desc">
+              Секретная первая экспедиция, происхождение Фиолетовой инфекции и цена вакцины.
+              Космическая инфраструктура и политические тайны закрытых архивов.
+            </div></a
+          >
+          <a class="toc-card" href="#ch5"
+            ><div class="toc-card-top">
+              <span class="toc-num">Глава V</span><span class="toc-arrow">↓</span>
+            </div>
+            <div class="toc-name">Информационная война и цена цифровой свободы</div>
+            <div class="toc-desc">
+              Единая цифровая сеть, гиперреальность и уязвимость цифровой личности. Правовые границы
+              технологий и борьба за контроль над информацией.
+            </div></a
+          >
+        </div>
+      </section>
+      <section id="ch1" class="band dark">
+        <div class="band-inner">
+          <div class="chapter-num">Глава I</div>
+          <h2 class="chapter-title">Мир, переживший собственное будущее</h2>
+          <p class="chapter-lead">
+            Общее мироустройство, предыстория, климатические секторы, государство, экономика и
+            повседневная жизнь.
+          </p>
+          <div class="quote-note">
+            Высокотехнологичное общество не подразумевает полного исчезновения старых культурных
+            направлений. Само по себе увлечение прошлым не запрещено. Государство даже поощряет
+            сохранение культурного наследия, пока оно не превращается в политическую идеологию,
+            направленную против существующего строя.
+          </div>
+          <div class="sub-list">
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>1.1. Современность</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Действие происходит в альтернативной современности, в которой человечество
+                  достигло значительно более высокого уровня научного и технологического развития.
+                  Искусственный интеллект, биоинженерия, робототехника, космические путешествия,
+                  виртуальная реальность и управление климатом давно перестали быть исключительно
+                  предметами научной фантастики и стали неотъемлемой частью человеческого
+                  существования.
+                </p>
+                <p>
+                  Города наполнены многоуровневыми транспортными магистралями, вертикальными садами,
+                  автоматизированными предприятиями, искусственными водоёмами, исследовательскими
+                  комплексами и жилыми сооружениями, способными самостоятельно обеспечивать себя
+                  частью необходимой энергии. Развитие технологий направлено не столько на покорение
+                  природы, сколько на её восстановление, сохранение и искусственное поддержание.
+                </p>
+                <p>
+                  Официально современное общество придерживается идеологии соларпанка —
+                  представления о мире, в котором прогресс, экология и человеческое благополучие
+                  способны существовать в гармонии.
+                </p>
+                <p>
+                  Государство позиционирует себя как результат победы человеческого разума над
+                  обстоятельствами. Образованные граждане, чистая энергетика, научные открытия и
+                  постоянное совершенствование технологий являются главными символами национального
+                  процветания.
+                </p>
+                <p>
+                  Однако далеко не каждый человек живёт среди цветущих садов, современных
+                  небоскрёбов и экологически чистых улиц. Уровень жизни населения существенно
+                  различается в зависимости от региона, образования, профессии, финансового
+                  положения и отношений с государственными структурами.
+                </p>
+                <p>
+                  Наряду с благополучными районами существуют перенаселённые кварталы, устаревшие
+                  промышленные зоны, территории с ограниченным доступом к медицинским услугам,
+                  подпольные рынки и районы, внешний облик которых гораздо ближе к киберпанку, чем к
+                  идеализированной картине экологического общества.
+                </p>
+                <p>
+                  Современный мир предоставляет человеку огромное количество возможностей, но не
+                  гарантирует, что он сможет ими воспользоваться.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>1.2. Великая Катастрофа</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Несколько десятилетий назад человечество столкнулось с событием, которое навсегда
+                  изменило устройство цивилизации. До катастрофы климатические системы планеты
+                  оставались относительно стабильными.
+                </p>
+                <p>
+                  Однако в ходе одной из космических исследовательских программ был обнаружен
+                  биологический материал неизвестного происхождения. Его изучение стало частью
+                  закрытой научной программы, результаты которой впоследствии оказались засекречены.
+                </p>
+                <p>
+                  Одновременно с этим защитный атмосферный слой планеты начал стремительно
+                  истончаться. Согласно официальной версии, экологическое истощение и технические
+                  нарушения привели к необратимому повреждению атмосферной оболочки.
+                </p>
+                <p>
+                  Вскоре над несколькими регионами появился густой фиолетовый туман неизвестного
+                  состава. Его распространение сопровождалось нарушением экосистем и появлением
+                  опасного заболевания. Некоторые растения перестали подчиняться естественным циклам
+                  роста, почвы изменили свои свойства, а прежде пригодные для жизни территории
+                  оказались непригодными для длительного человеческого пребывания.
+                </p>
+                <p>
+                  Человечество оказалось перед необходимостью не просто устранить последствия
+                  катастрофы, а полностью перестроить окружающую среду.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Откуда взялся вирус (гл. IV)</summary>
+                  <p>
+                    Именно среди доставленных образцов впоследствии обнаружили неизвестный
+                    биологический вирус.
+                  </p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>1.3. Золотые Шипы</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Решением стала экспериментальная технология, первоначально предназначенная для
+                  создания пригодных для жизни условий за пределами Земли.
+                </p>
+                <p>Так появились Золотые Шипы — климатические стабилизаторы.</p>
+                <p>
+                  Их название связано с характерным золотистым свечением энергетических элементов и
+                  формой первых конструкций. После активации они образовали систему энергетических
+                  барьеров, позволивших локализовать наиболее опасные атмосферные процессы,
+                  ограничить распространение заражённых воздушных масс и стабилизировать окружающую
+                  среду.
+                </p>
+                <p>
+                  Однако первоначальная технология не была рассчитана на восстановление целой
+                  планеты. Стабилизаторы могли поддерживать необходимые параметры только в пределах
+                  определённого периметра.
+                </p>
+                <p>
+                  В результате территории были разделены на отдельные климатические зоны, каждая из
+                  которых получила собственный режим существования.
+                </p>
+                <p>
+                  Катастрофу удалось остановить, однако восстановить прежний мир в его
+                  первоначальном виде оказалось невозможно. Именно такую версию до сих пор
+                  преподносят населению.
+                </p>
+                <p>
+                  В действительности значительная часть объявленных утраченными архивов сохранилась
+                  и была передана в распоряжение высших государственных структур. Среди них
+                  находятся сведения о запрещённых исследованиях, ранних экспериментах, причинах
+                  научных трагедий, возможностях климатических стабилизаторов и неизвестных
+                  общественности результатах космических экспедиций. Доступ к этим знаниям стал
+                  одной из важнейших привилегий государственной верхушки.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Связь с космосом (гл. IV)</summary>
+                  <p>
+                    Именно разработки, первоначально предназначенные для космических путешествий,
+                    позволили создать первые Золотые Шипы, автономные системы жизнеобеспечения и
+                    современные климатические сооружения.
+                  </p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>1.4. Климатические колонны</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Современная климатическая система представляет собой огромную сеть сооружений,
+                  возникшую на основе первоначальных Золотых Шипов.
+                </p>
+                <p>
+                  Центральными элементами этой сети являются Кольцевые климатические колонны —
+                  гигантские цилиндрические конструкции, окружённые несколькими подвижными кольцами,
+                  энергетическими накопителями и системами циркуляции воздуха. Управление
+                  осуществляется из Центрального сектора. Колонны настолько велики, что видны
+                  практически из любой точки окружающих городов.
+                </p>
+                <p>
+                  Внутри каждой колонны расположены системы очистки атмосферы, регулирования
+                  влажности, распределения тепловой энергии и контроля состояния окружающей среды.
+                  Внешние кольца обеспечивают циркуляцию воздушных масс и взаимодействие с
+                  энергетическими барьерами.
+                </p>
+                <p>Самостоятельное вмешательство в их работу запрещено.</p>
+                <p>
+                  Колонны являются объектами государственной важности, поскольку даже временное
+                  нарушение их функционирования может привести к серьёзным последствиям для целого
+                  региона.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Что скрывает государство</summary>
+                  <p>
+                    При этом возможности климатической сети значительно шире, чем утверждает
+                    государство. Власти располагают технологиями, позволяющими постепенно улучшать
+                    условия жизни в секторах, однако полноценное выравнивание климата не входит в их
+                    ближайшие планы.
+                  </p>
+                  <p>
+                    Искусственно поддерживаемый дефицит делает население зависимым от
+                    государственных программ, профессионального образования, энергетических льгот и
+                    распределения ресурсов.
+                  </p>
+                </details>
+                <button class="lore-ref-btn" data-open-lore="columns">
+                  → Подробнее в разделе «Информация»
+                </button>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>1.5. Территориальное устройство</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Страна разделена на четыре основных климатических сектора, расположенных вокруг
+                  единственной территории с практически идеальными условиями для жизни —
+                  Центрального сектора.
+                </p>
+                <h4>Северный сектор — территория вечной зимы</h4>
+                <p>
+                  Север является одним из наиболее суровых регионов страны. Здесь круглый год
+                  сохраняются отрицательные температуры, происходят снегопады, а значительная часть
+                  поверхности покрыта льдом.
+                </p>
+                <p>
+                  Архитектура северных городов приспособлена к экстремальным погодным условиям.
+                  Жилые комплексы соединяются утеплёнными переходами, подземными торговыми улицами и
+                  транспортными тоннелями. На крышах сооружений находятся системы накопления
+                  энергии, а общественные пространства оборудованы искусственным освещением и
+                  отоплением.
+                </p>
+                <p>
+                  Особенно серьёзной проблемой Севера является еда. Большинство привычных культур
+                  невозможно выращивать в открытом грунте, поэтому население зависит от тепличных
+                  комплексов, вертикальных ферм и поставок из других регионов. Свежие фрукты, овощи
+                  и продукты естественного происхождения могут иметь высокую стоимость.
+                </p>
+                <p>
+                  Вместе с тем Север является важнейшим промышленным и научным регионом. Здесь
+                  расположены хранилища биологических образцов, лаборатории низкотемпературных
+                  исследований, предприятия по производству климатического оборудования и
+                  энергетические станции.
+                </p>
+                <h4>Южный сектор — территория вечного лета</h4>
+                <p>Юг находится в условиях постоянной жары и интенсивного солнечного излучения.</p>
+                <p>
+                  Города Южного сектора наполнены открытыми террасами, затенёнными улицами,
+                  искусственными водоёмами, охлаждаемыми общественными пространствами и
+                  архитектурой, ориентированной на сохранение прохлады.
+                </p>
+                <p>
+                  Юг является главным источником солнечной энергии и значительной части
+                  сельскохозяйственной продукции. Благодаря развитой биоинженерии здесь выращиваются
+                  растения, способные существовать при повышенных температурах и ограниченном
+                  количестве воды.
+                </p>
+                <p>
+                  В обеспеченных кварталах существуют бассейны, сады, курортные комплексы и частные
+                  системы охлаждения. В менее благополучных районах население вынуждено жить с
+                  ограничениями на потребление воды и энергии.
+                </p>
+                <p>
+                  Основные локации Юга — солнечные электростанции, ботанические комплексы, аграрные
+                  предприятия, курортные зоны, деловые кварталы, водоочистительные сооружения и
+                  биотехнологические лаборатории.
+                </p>
+                <h4>Восточный сектор — территория вечных дождей</h4>
+                <p>
+                  Восток существует в условиях практически непрерывных осадков, высокой влажности и
+                  плотной облачности.
+                </p>
+                <p>
+                  Большая часть городов построена на возвышениях или над искусственными водоёмами. В
+                  архитектуре преобладают многоуровневые улицы, крытые переходы, стеклянные купола,
+                  каналы, мосты и системы отвода воды.
+                </p>
+                <p>
+                  Восточный сектор является центром гидроэнергетики, фармацевтики, водных
+                  биотехнологий и исследований растительного мира. Именно здесь находится большое
+                  количество оранжерей, биологических предприятий и лабораторий, занимающихся
+                  изучением изменённой после катастрофы флоры.
+                </p>
+                <p>
+                  Восток располагает развитой культурной и предпринимательской средой. Здесь
+                  находятся музыкальные заведения, театры, рынки, рестораны, частные мастерские,
+                  художественные студии и множество независимых предприятий.
+                </p>
+                <p>
+                  Вместе с тем отдельные старые кварталы регулярно сталкиваются с подтоплениями и
+                  проблемами технического обслуживания.
+                </p>
+                <h4>Западный сектор — территория вечной ночи</h4>
+                <p>Запад является наиболее необычным регионом страны.</p>
+                <p>
+                  Над его территорией расположен огромный непрозрачный бронированный купол. Согласно
+                  официальной версии, именно в западной части страны атмосферная оболочка понесла
+                  наиболее серьёзные повреждения, вследствие чего регион нуждается в дополнительной
+                  защите.
+                </p>
+                <p>
+                  Купол не пропускает естественный солнечный свет, поэтому Запад находится в
+                  условиях постоянной ночи. Освещение обеспечивается искусственными источниками,
+                  декоративными биолюминесцентными растениями, световыми магистралями и специальными
+                  системами, имитирующими смену дня и ночи.
+                </p>
+                <p>
+                  Однако внешняя поверхность купола покрыта огромным количеством солнечных панелей.
+                  Запад является одним из крупнейших поставщиков энергии в стране, несмотря на то
+                  что его собственные жители практически лишены естественного света.
+                </p>
+                <p>
+                  Запад обладает наиболее выраженной эстетикой киберпанка. Здесь сосредоточены
+                  предприятия цифровых технологий, центры обработки данных, виртуальные развлечения,
+                  ночные заведения, рекламные платформы, подпольная экономика и многочисленные
+                  частные корпорации.
+                </p>
+                <h4>Центральный сектор — территория идеального климата</h4>
+                <p>
+                  В самом центре страны находится единственная зона, в которой поддерживается
+                  естественная смена дня и ночи, умеренная температура, комфортная влажность и
+                  искусственно регулируемая смена времён года.
+                </p>
+                <p>
+                  Центр наполнен зелёными парками, ухоженными садами, водоёмами, современной
+                  архитектурой, исследовательскими сооружениями и просторными общественными
+                  территориями.
+                </p>
+                <p>
+                  Именно он является воплощением идеологии соларпанка, которую государство
+                  демонстрирует населению.
+                </p>
+                <p>Однако постоянное проживание в Центральном секторе запрещено абсолютно всем.</p>
+                <p>
+                  Здесь отсутствуют жилые дома, квартиры и общежития. Даже представители высшей
+                  власти, руководители корпораций и знаменитые учёные обязаны проживать за его
+                  пределами.
+                </p>
+                <p>В Центре располагаются исключительно учреждения:</p>
+                <p>● Главный образовательный комплекс.</p>
+                <p>● Академия научных исследований.</p>
+                <p>● Правительственные и административные здания.</p>
+                <p>● Штабы крупнейших корпораций.</p>
+                <p>● Государственные архивы.</p>
+                <p>● Центр управления климатической системой.</p>
+                <p>● Медицинские и исследовательские учреждения.</p>
+                <p>● Общественные пространства, библиотеки, столовые и культурные объекты.</p>
+                <p>
+                  Посещение Центра осуществляется в рамках учёбы, работы, научной деятельности,
+                  деловых встреч и других разрешённых целей.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>1.6. Устройство городов</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Основным средством сообщения являются высокоскоростные поезда, движущиеся по
+                  специально оборудованным магистралям. На границах климатических зон расположены
+                  транзитные станции, контролирующие состояние окружающей среды и пропуск
+                  транспорта. Также существуют автономные такси, общественный электротранспорт,
+                  грузовые магистрали и подземные маршруты.
+                </p>
+                <p>
+                  Современное государство представляет собой технократическую систему, в которой
+                  политическое влияние тесно связано с научными заслугами, образованием,
+                  профессиональными достижениями и доступом к стратегическим ресурсам.
+                </p>
+                <p>
+                  Несмотря на высокий уровень государственного контроля, частная собственность и
+                  предпринимательство существуют и активно развиваются. Особенно успешными считаются
+                  предприниматели, сумевшие превратить научную разработку в коммерческий продукт.
+                </p>
+                <p>
+                  Это приводит к появлению особой социальной группы — научно-предпринимательской
+                  элиты. Её представители обладают не только значительными финансовыми ресурсами, но
+                  и знаниями, политическими связями и возможностью влиять на общественные процессы.
+                </p>
+                <p>
+                  Существуют также подпольные предприятия и нелегальный рынок запрещённых товаров.
+                  Например, курение официально запрещено из-за строгих экологических и медицинских
+                  требований.
+                </p>
+                <button class="lore-ref-btn" data-open-lore="transport">
+                  → Подробнее о транспорте
+                </button>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>Культурный ретроквартал и эстетика</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Помимо современных экологических кварталов существуют районы, сохраняющие эстетику
+                  различных исторических эпох.
+                </p>
+                <p>
+                  Особое место занимает ретроквартал, архитектура и культурная жизнь которого
+                  вдохновлены 1960–1970-ми годами. Здесь располагаются джазовые клубы, музыкальные
+                  магазины, небольшие театры, винтажные рестораны, антикварные лавки, кинозалы и
+                  мастерские.
+                </p>
+                <p>
+                  В подобных местах старые музыкальные инструменты, механические устройства,
+                  бумажные книги и традиционные предметы интерьера сосуществуют с современной
+                  системой безопасности, цифровыми расчётами и экологическими технологиями.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="back-top-row">
+            <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+          </div>
+        </div>
+      </section>
+      <section id="ch2" class="band green">
+        <div class="band-inner">
+          <div class="chapter-num">Глава II</div>
+          <h2 class="chapter-title">Образование как высший закон</h2>
+          <p class="chapter-lead">
+            Закрытая академическая система, обязательное образование, исследовательская
+            деятельность, государственное распределение и политическая борьба.
+          </p>
+          <div class="sub-list">
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>2.1. Возникновение образовательной идеологии</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  В современном обществе образование является не просто правом человека или способом
+                  получения профессии. Оно представляет собой высшую гражданскую обязанность и один
+                  из главных принципов существования государства.
+                </p>
+                <p>
+                  После Великой катастрофы человечество столкнулось с острой нехваткой
+                  квалифицированных специалистов. Для поддержания и восстановления инфраструктуры,
+                  продолжения космических исследований требовалось значительно больше учёных,
+                  инженеров, медиков, программистов и технических работников, чем общество было
+                  способно предоставить.
+                </p>
+                <p>
+                  Власти пришли к выводу, что одним из важнейших ресурсов нового мира является
+                  человеческий интеллект. На первый взгляд подобная политика выглядит исключительно
+                  благоприятной. Каждый человек получает возможность обучаться, а его будущее
+                  определяется собственными способностями и достижениями. Человек не имеет права
+                  самостоятельно отказаться от обучения, если не достиг установленного
+                  квалификационного уровня.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Как связаны образование и медицина (гл. IV)</summary>
+                  <p>Именно здесь возникает ещё один замкнутый круг.</p>
+                  <p>
+                    Для поддержания климата и исследования космоса необходимы образованные
+                    специалисты. Для их подготовки существует обязательное образование. Для
+                    сохранения здоровья этих специалистов необходима медицина. Медицинские
+                    программы, в свою очередь, предоставляют государству новых работников для
+                    развития космических и научных технологий.
+                  </p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>2.2. Закон об обязательной квалификации</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Главным образовательным законом является Закон об обязательной квалификации.
+                  Согласно ему, каждый гражданин обязан пройти установленный государством
+                  образовательный путь и получить официально признанную профессию.
+                </p>
+                <p>
+                  Поступление в университет после успешной аттестации из школы не гарантируется. Для
+                  этого необходимо продемонстрировать высокий уровень подготовки, соответствие
+                  требованиям выбранной специальности и способность выдерживать академическую
+                  нагрузку.
+                </p>
+                <p>
+                  При этом человек, не поступивший в университет, не получает права прекратить
+                  образование. Он направляется в профессиональное учебное заведение, аналогичное
+                  современным колледжам и техническим училищам.
+                </p>
+                <p>
+                  Их выпускники также являются образованными людьми и обладают необходимыми
+                  профессиональными знаниями. Однако их возможности значительно более ограничены по
+                  сравнению с выпускниками Центральной академии.
+                </p>
+                <p>
+                  Студенты получают небольшую стипендию, которая позволяет оплачивать самые
+                  необходимые расходы, но не обеспечивает комфортное существование. Обучение
+                  продолжается до момента получения соответствующей квалификации.
+                </p>
+                <p>
+                  Изменение специальности допускается только после официального рассмотрения
+                  обстоятельств. Совмещать обязательное обучение с полноценной работой запрещено.
+                </p>
+                <p>
+                  Официально это чтобы граждане не бросали образование ради заработка. Фактически
+                  благодаря низкой стипендии и отсутствию возможности самостоятельно содержать себя,
+                  государство получает квалифицированного работника, который к моменту выпуска
+                  оказывается финансово зависимым от государственных программ.
+                </p>
+                <p>В случае неуспеваемости студент направляется на повторное обучение.</p>
+                <p>
+                  Продолжительное уклонение от образования считается нарушением гражданских
+                  обязательств и влечёт за собой административные ограничения, обязательные
+                  восстановительные программы, а в наиболее серьёзных случаях — принудительное
+                  образовательное распределение.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>2.3. Центральный образовательный комплекс</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Главное учебное заведение страны расположено в Центральном секторе и представляет
+                  собой колоссальный многоуровневый архитектурный комплекс. Условно его называют
+                  Центральной академией, хотя с юридической точки зрения он объединяет несколько
+                  самостоятельных образовательных учреждений.
+                </p>
+                <p>
+                  Внутри него расположены школы, университетские факультеты, библиотеки,
+                  лаборатории, выставочные пространства, аудитории, спортивные сооружения,
+                  административные отделы, конференц-залы, медицинские кабинеты, столовые и
+                  внутренние сады. Архитектурная структура комплекса отражает иерархию современного
+                  общества: чем выше находится человек, тем более сложной, престижной и закрытой
+                  становится его деятельность.
+                </p>
+                <h4>Нижние ярусы — школьное образование</h4>
+                <p>Нижняя часть здания предназначена для получения общего образования.</p>
+                <p>
+                  Здесь учащиеся изучают фундаментальные дисциплины, знакомятся с современными
+                  технологиями и постепенно определяют собственные профессиональные интересы.
+                </p>
+                <p>
+                  Помимо традиционных школьных предметов существуют обязательные курсы экологической
+                  безопасности, цифровой грамотности, основ современной медицины, истории катастрофы
+                  и устройства государства.
+                </p>
+                <h4>Средние ярусы — университеты</h4>
+                <p>
+                  Средняя и наиболее обширная часть комплекса отведена университетскому образованию.
+                </p>
+                <p>
+                  Между факультетами существует конкуренция за финансирование, государственное
+                  внимание, доступ к дорогостоящему оборудованию и перспективным студентам.
+                </p>
+                <p>
+                  Студенты могут участвовать в междисциплинарных проектах, взаимодействовать с
+                  корпорациями, заниматься исследовательской деятельностью и постепенно формировать
+                  профессиональные связи.
+                </p>
+                <h4>Верхние ярусы — магистратура и аспирантура</h4>
+                <p>
+                  Доступ к верхним ярусам предоставляется студентам, продолжившим образование после
+                  получения основной университетской квалификации.
+                </p>
+                <p>
+                  На этом этапе обучение становится значительно более индивидуальным. Студенты
+                  работают над диссертациями, собственными исследованиями, коммерческими
+                  разработками и государственными проектами.
+                </p>
+                <h4>Высшие ярусы — доктора наук и представители власти</h4>
+                <p>
+                  На самом верхнем уровне комплекса находятся помещения, предназначенные для
+                  докторов наук, руководителей, членов научных советов и приглашённых специалистов
+                  высшей квалификации.
+                </p>
+                <p>
+                  Здесь проходят закрытые заседания, рассматриваются результаты стратегических
+                  исследований, распределяется финансирование и принимаются решения о развитии
+                  отдельных научных направлений.
+                </p>
+                <p>
+                  Однако высокий академический статус сам по себе не предоставляет неограниченного
+                  доступа к государственным тайнам. Учёный может быть признанным специалистом в
+                  собственной области и при этом не знать, для каких именно целей государство
+                  использует результаты его работы.
+                </p>
+                <p>
+                  Над ними же находится ярус, в котором работают представители власти и их
+                  подчиненные.
+                </p>
+                <button class="lore-ref-btn" data-open-lore="students">
+                  → Подробнее о студенческой жизни
+                </button>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>2.4. Академия научных исследований</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Отдельно от образовательного комплекса расположено здание Академии научных
+                  исследований.
+                </p>
+                <p>
+                  Это самостоятельное учреждение, занимающееся разработками. Внутри неё находятся
+                  специализированные отделы, лаборатории, аналитические центры, хранилища
+                  экспериментальных материалов и помещения с ограниченным уровнем доступа.
+                </p>
+                <p>
+                  Академия занимается климатическими технологиями, созданием новых лекарственных
+                  препаратов, исследованиями искусственного интеллекта, биоинженерией, космическими
+                  программами, разработкой систем виртуальной реальности и изучением материалов,
+                  обнаруженных после Великой катастрофы.
+                </p>
+                <p>
+                  Особое место занимает отдел закрытых исследований, работающий с информацией,
+                  недоступной широкой научной общественности. Для получения доступа к подобным
+                  исследованиям недостаточно просто продемонстрировать выдающиеся способности.
+                  Необходимо пройти профессиональный отбор, проверки и получить соответствующий
+                  допуск.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>2.5. Принцип закрытости академии</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Одним из наиболее противоречивых правил является внутренний суверенитет
+                  образовательной системы.
+                </p>
+                <p>
+                  Существует негласный принцип: всё происходящее внутри академии должно оставаться
+                  внутри академии.
+                </p>
+                <p>
+                  Государство крайне заинтересовано в сохранении перспективных специалистов и не
+                  желает, чтобы каждый внутренний конфликт приводил к публичному скандалу,
+                  разрушению научной карьеры или дискредитации учреждения.
+                </p>
+                <p>
+                  Конфликты между учащимися, академические нарушения, злоупотребления полномочиями,
+                  несправедливое распределение ресурсов и некоторые серьёзные дисциплинарные
+                  ситуации могут рассматриваться закрытыми комиссиями. На практике подобная политика
+                  создаёт благоприятные условия для коррупции, фаворитизма, давления на студентов и
+                  сокрытия компрометирующих обстоятельств.
+                </p>
+                <p>
+                  Если перспективный студент представляет особую научную ценность, администрация
+                  может относиться к нему гораздо лояльнее, чем к обычному учащемуся. Если
+                  влиятельный преподаватель приносит учреждению крупное финансирование, его коллеги
+                  могут неохотно рассматривать жалобы на его поведение.
+                </p>
+                <p>
+                  При этом внутренняя автономия не означает официальной безнаказанности: тяжкие
+                  преступления остаются уголовными преступлениями.
+                </p>
+                <p>
+                  За пределами кампуса правила действуют значительно строже. Публичные выступления
+                  против государственной политики, участие в запрещённых организациях и
+                  распространение секретной информации способны повлечь серьёзные последствия.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>2.6. Возникновение бунтарского движения</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Не все граждане согласны с тем, что их жизнь должна определяться профессиональной
+                  ценностью.
+                </p>
+                <p>
+                  Среди студентов, выпускников, работников предприятий и обычных жителей постепенно
+                  сформировалось движение людей, выступающих против обязательного образования и
+                  чрезмерного государственного контроля. Некоторые из них не отрицают необходимость
+                  обучения, но считают, что человек должен обладать правом самостоятельно определять
+                  собственное будущее.
+                </p>
+                <p>
+                  Другие требуют отмены принудительного распределения, равного доступа к медицинским
+                  услугам и улучшения климатических условий.
+                </p>
+                <p>
+                  Существуют также люди, принципиально отвергающие зависимость общества от
+                  современных технологий.
+                </p>
+                <p>
+                  Изначально бунтарское движение не являлось единой организацией. Оно представляло
+                  собой совокупность независимых сообществ, дискуссионных групп и гражданских
+                  инициатив.
+                </p>
+                <p>
+                  Однако после возникновения радикального Ордена утраченной формы отношение
+                  государства к любому проявлению недовольства резко изменилось. Власти начали
+                  рассматривать бунтарство как потенциальный признак причастности к опасной
+                  организации. В результате даже люди, никогда не состоявшие в культе и не
+                  поддерживавшие его преступлений, могут подвергаться преследованию.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Что изменилось после Ордена (гл. III)</summary>
+                  <p>
+                    После радикализации Ордена государство существенно расширило определение
+                    антигосударственной деятельности.
+                  </p>
+                  <p>
+                    Под подозрение начали попадать независимые студенческие объединения, критики
+                    образовательной политики, сторонники технологического минимализма и люди,
+                    выступающие за реформирование политической системы.
+                  </p>
+                  <p>
+                    Даже если человек не имеет никакого отношения к культу, его публичные
+                    высказывания могут рассматриваться в контексте борьбы с экстремизмом.
+                  </p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>Факультеты Центральной академии</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Средняя и наиболее обширная часть комплекса отведена университетскому образованию.
+                </p>
+                <p>Здесь расположены факультеты:</p>
+                <p>● Инженерии, архитектуры и климатических технологий.</p>
+                <p>● Медицины, фармацевтики и биологии.</p>
+                <p>● Информатики, искусственного интеллекта и цифровой безопасности.</p>
+                <p>● Космических исследований и аэрокосмической инженерии.</p>
+                <p>● Государственного управления, права и политологии.</p>
+                <p>● Экономики, предпринимательства и финансов.</p>
+                <p>● Истории, культуры, искусства и гуманитарных наук.</p>
+                <p>● Психологии, коммуникаций и социальных исследований.</p>
+                <p>
+                  Каждое направление обладает собственной администрацией, исследовательскими
+                  группами, преподавательским составом, внутренними традициями и системой
+                  академических соревнований.
+                </p>
+                <p>
+                  Между факультетами существует конкуренция за финансирование, государственное
+                  внимание, доступ к дорогостоящему оборудованию и перспективным студентам.
+                </p>
+                <p>
+                  Студенты могут участвовать в междисциплинарных проектах, взаимодействовать с
+                  корпорациями, заниматься исследовательской деятельностью и постепенно формировать
+                  профессиональные связи.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="back-top-row">
+            <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+          </div>
+        </div>
+      </section>
+      <section id="ch3" class="band fallen">
+        <div class="band-inner">
+          <div class="chapter-num">Глава III</div>
+          <h2 class="chapter-title">Орден утраченной формы</h2>
+          <p class="chapter-lead">
+            Реалистичный психологический хоррор, религиозный фанатизм, клокпанк, культ прошлого и
+            общественное противостояние.
+          </p>
+          <div class="sub-list">
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.1. Предпосылки возникновения Ордена</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Стремительное развитие современного мира далеко не для всех стало символом
+                  процветания. Человек всё чаще оценивался с точки зрения его эффективности,
+                  интеллектуальной продуктивности и способности адаптироваться к требованиям
+                  общества.
+                </p>
+                <p>
+                  Среди населения появилось ощущение, что прогресс, изначально призванный облегчить
+                  человеческую жизнь, постепенно лишает её индивидуальности.
+                </p>
+                <p>
+                  На этом фоне возникали различные движения, направленные на сохранение культурного
+                  наследия, восстановление традиционного ремесла и защиту человеческого творчества.
+                </p>
+                <p>
+                  Большинство подобных объединений оставалось мирным. Однако одно из них со временем
+                  превратилось в опасную радикальную организацию.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.2. Основатель Ордена</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Основателем Ордена утраченной формы является Митя, бывший учёный, некогда
+                  связанный с высшими государственными структурами.
+                </p>
+                <p>
+                  В период своей научной деятельности он обладал доступом к закрытым архивам,
+                  исследовательским материалам и информации, официально объявленной утраченной после
+                  Великой катастрофы.
+                </p>
+                <p>
+                  Ему было известно, что значительная часть исторических и научных документов
+                  сохранилась. Он знал о неудачных исследованиях, запрещённых технологиях,
+                  политических решениях, принятых во время катастрофы, и возможностях, о которых
+                  обычным гражданам ничего не сообщали.
+                </p>
+                <p>
+                  Изначально его недоверие к современному обществу основывалось на вполне реальных
+                  противоречиях.
+                </p>
+                <p>
+                  Он наблюдал, как государство использует научные открытия в политических целях, как
+                  современные технологии меняют человеческие отношения и как культурная ценность
+                  прошлого постепенно уступает место экономической эффективности.
+                </p>
+                <p>
+                  Особое значение для него имели европейская история, французская культура, эпохи
+                  Возрождения и барокко, театр.
+                </p>
+                <p>
+                  В произведениях искусства прошлого он видел то, чего, по его мнению, не хватало
+                  современности: индивидуальность, эмоциональность, драматизм, несовершенство и
+                  непосредственное участие человека в создании собственной жизни.
+                </p>
+                <p>
+                  Однако его взгляды постепенно приобрели характер навязчивой, разрушительной
+                  идеологии. Критика технологического развития переросла в убеждение, что
+                  современное общество является фундаментально неправильным и не подлежит
+                  реформированию.
+                </p>
+                <p>Митя перестал воспринимать возвращение к прошлому как культурный выбор.</p>
+                <details class="extra">
+                  <summary>Дополнительно: Что за архивы (гл. I)</summary>
+                  <p>
+                    В действительности значительная часть объявленных утраченными архивов
+                    сохранилась и была передана в распоряжение высших государственных структур.
+                    Среди них находятся сведения о запрещённых исследованиях, ранних экспериментах,
+                    причинах научных трагедий, возможностях климатических стабилизаторов и
+                    неизвестных общественности результатах космических экспедиций. Доступ к этим
+                    знаниям стал одной из важнейших привилегий государственной верхушки.
+                  </p>
+                  <p>1.4. Климатические колонны</p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.3. От культурного общества к радикальному культу</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Первоначально Орден утраченной формы существовал как относительно небольшое
+                  объединение людей.
+                </p>
+                <p>
+                  Его участники занимались изучением исторических документов, реставрацией
+                  предметов, традиционным ремеслом, организацией театральных представлений и
+                  обсуждением современных общественных проблем.
+                </p>
+                <p>
+                  Источником вдохновения послужили в том числе архивные сведения о старинной церкви
+                  во французском городке, с которой были связаны истории о закрытом религиозном
+                  сообществе и загадочных обрядах.
+                </p>
+                <p>
+                  В исторических источниках эти события представляли собой сочетание религиозных
+                  суеверий, общественных конфликтов и человеческой жестокости.
+                </p>
+                <p>
+                  Однако Митя интерпретировал их совершенно иначе. Он пришёл к убеждению, что
+                  отдельные древние учения могут содержать знания о восстановлении первоначального
+                  состояния мира.
+                </p>
+                <p>
+                  Постепенно культурное объединение перестало быть пространством свободного
+                  обсуждения. Внутри него сформировалась жёсткая иерархия, появилась обязательная
+                  идеология, а несогласие с руководителем стало восприниматься как предательство.
+                </p>
+                <p>
+                  Орден начал противопоставлять себя не отдельным технологиям, а современности как
+                  таковой. Его участники объявили искусственный интеллект, виртуальную реальность,
+                  биоинженерию, импланты и другие современные разработки признаками утраты человеком
+                  своей подлинной природы.
+                </p>
+                <p>
+                  По мере радикализации организации появились сообщения о принуждении участников,
+                  исчезновениях людей и преступлениях, которым руководство Ордена придавало
+                  религиозное значение.
+                </p>
+                <p>Орден признан опасной запрещённой организацией.</p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.4. Философия утраченной формы</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  По мнению последователей Ордена, человек утратил первоначальную форму, когда начал
+                  изменять окружающий мир, собственное тело и сознание с помощью технологий.
+                </p>
+                <p>
+                  Они считают, что искусственная среда, цифровые личности и зависимость от машин
+                  постепенно уничтожают естественную человеческую сущность. Технологический прогресс
+                  воспринимается ими не как естественная часть истории, а как фундаментальное
+                  отклонение от правильного пути развития.
+                </p>
+                <p>Главной целью Ордена является так называемое Великое возвращение.</p>
+                <p>
+                  Митя объединяет различные исторические эпохи, культурные направления, философские
+                  концепции и религиозные представления в единую вымышленную картину идеального
+                  мира. Для него важнее эстетическая и эмоциональная убедительность этой картины,
+                  чем её историческая достоверность.
+                </p>
+                <p>
+                  Орден использует элементы алхимии, мистических учений, религиозных трактатов,
+                  гримуаров и ранних медицинских представлений. Особое внимание уделяется
+                  французским и европейским источникам XVII–XVIII веков.
+                </p>
+                <p>Однако в мире ролевой настоящей магии не существует.</p>
+                <p>
+                  Опасность Ордена заключается в его идеологии, принуждении, авторитарной структуре
+                  и сознательном оправдании насилия.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.5. Эстетика и внутреннее пространство</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Визуальная стилистика Ордена основана на французском барокко, эпохе Возрождения и
+                  элементах клокпанка.
+                </p>
+                <p>
+                  Если современный мир ассоциируется со стеклом, зеленью, экологическими
+                  технологиями, цифровыми интерфейсами и рациональной архитектурой, то пространство
+                  Ордена стремится выглядеть полной его противоположностью.
+                </p>
+                <p>Внутреннее сообщество Ордена именуется Первый контур.</p>
+                <p>
+                  Вместе с тем внешняя красота Первого контура скрывает глубоко авторитарную
+                  организацию, внутри которой личная свобода участников постепенно уступает место
+                  требованиям руководства.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.6. Местонахождение</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Основная резиденция Ордена находится за пределами Центрального сектора. Cтарый
+                  архитектурный комплекс, сохранившийся в одном из исторических районов Западного
+                  сектора. Некоторые сооружения этого района существовали ещё до катастрофы и
+                  впоследствии получили новое культурное назначение.
+                </p>
+                <p>Точное местоположение неизвестно.</p>
+                <details class="extra">
+                  <summary>Дополнительно: О ретроквартале (гл. I)</summary>
+                  <p>
+                    Особое место занимает ретроквартал, архитектура и культурная жизнь которого
+                    вдохновлены 1960–1970-ми годами. Здесь располагаются джазовые клубы, музыкальные
+                    магазины, небольшие театры, винтажные рестораны, антикварные лавки, кинозалы и
+                    мастерские.
+                  </p>
+                </details>
+                <details class="extra">
+                  <summary>Дополнительно: Отношение культурной среды</summary>
+                  <p>
+                    При этом не каждый исторический клуб, антикварный магазин или любитель
+                    старинного искусства имеет отношение к организации. Напротив, многие
+                    представители культурной среды открыто осуждают Орден, поскольку его
+                    деятельность ставит под угрозу их репутацию и возможность заниматься любимым
+                    делом.
+                  </p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.7. Иерархия Ордена</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Орден обладает собственной внутренней системой ролей, определяющей положение
+                  участников, их обязанности и отношения с основателем.
+                </p>
+                <div class="role-head">
+                  <span class="role-name">Первый голос</span><span class="role-slots">1/1</span>
+                </div>
+                <p>Митя является основателем, идеологом и центральной фигурой Ордена.</p>
+                <p>
+                  Его положение основывается не только на личном авторитете, но и на обладании
+                  закрытыми государственными знаниями, которые недоступны большинству участников.
+                </p>
+                <p>
+                  Он определяет развитие вероучения, трактует исторические источники и формирует
+                  общие цели организации.
+                </p>
+                <div class="role-head">
+                  <span class="role-name">Правая рука пророка</span
+                  ><span class="role-slots">1/1</span>
+                </div>
+                <p>Правая рука занимает второе место в организационной иерархии.</p>
+                <p>
+                  Она занимается внутренними делами Первого контура, проведением собраний,
+                  поддержанием установленного порядка и координацией деятельности различных
+                  участников.
+                </p>
+                <div class="role-head">
+                  <span class="role-name">Мастера</span><span class="role-slots">0/5</span>
+                </div>
+                <p>Мастера представляют собой наиболее строгую часть внутренней иерархии.</p>
+                <p>
+                  Они отвечают за соблюдение дисциплины, исполнение решений руководства и
+                  организацию внутренних церемоний.
+                </p>
+                <div class="role-head">
+                  <span class="role-name">Техники</span><span class="role-slots">0/5</span>
+                </div>
+                <p>Техники являются наиболее противоречивой группой Ордена.</p>
+                <p>
+                  Несмотря на официальное отрицание технологического прогресса, организация
+                  продолжает зависеть от современных средств связи, медицинской инфраструктуры,
+                  электронных систем и других достижений общества.
+                </p>
+                <p>
+                  Техники обладают соответствующими профессиональными знаниями и отвечают за
+                  техническую сторону существования Двора.
+                </p>
+                <div class="role-head">
+                  <span class="role-name">Хранители</span><span class="role-slots">0/2</span>
+                </div>
+                <p>
+                  Хранители занимаются историческими документами, переводами, архивами, философскими
+                  источниками и ведением хроник Двора.
+                </p>
+                <p>
+                  Они обладают знаниями в области истории, литературы, искусства, старинных языков и
+                  культуры.
+                </p>
+                <div class="role-head">
+                  <span class="role-name">Новички</span><span class="role-slots">неограничено</span>
+                </div>
+                <p>Новички находятся на нижней ступени иерархии.</p>
+                <p>
+                  Некоторые приходят в Орден вследствие разочарования в государстве. Другие
+                  заинтересованы в его эстетике, исторических исследованиях или обещании
+                  принадлежности к особому сообществу. Третьи оказываются внутри организации под
+                  давлением обстоятельств.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.8. Переход от идеологии к психологическому хоррору</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Участники сталкиваются с возрастающим давлением, требованиями абсолютной
+                  лояльности и нарушением личных границ.
+                </p>
+                <p>
+                  Под видом духовного очищения оправдываются жестокое обращение, принуждение и
+                  преступления. Митя постепенно формирует ещё более радикальные представления о
+                  человеческой природе, в том числе связанные с вампирической символикой и
+                  каннибалистическими убеждениями.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.9. Основные внутренние конфликты</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Вера против действительности. Ни одна из церемоний Ордена не приводит к обещанному
+                  восстановлению прошлого. Отсутствие результата усиливает напряжение внутри группы.
+                </p>
+                <p>
+                  Граница жестокости. Не все участники, пришедшие в культурное объединение, готовы
+                  поддерживать его радикализацию.
+                </p>
+                <p>
+                  Зависимость от прогресса. Орден вынужден существовать внутри высокотехнологичного
+                  общества и пользоваться результатами научного развития.
+                </p>
+                <p>
+                  Следы преступлений. Исчезновения граждан, противоречия в официальных документах и
+                  свидетельства бывших участников постепенно привлекают внимание государственных
+                  следователей, журналистов и независимых исследователей.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>3.10. Орден как угроза государству</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>Для властей Орден представляет опасность сразу по нескольким причинам.</p>
+                <p>
+                  Во-первых, организация причастна к серьёзным преступлениям и представляет
+                  непосредственную угрозу населению.
+                </p>
+                <p>
+                  Во-вторых, её идеология направлена против основ государственной системы —
+                  обязательного образования, технологического развития и научного управления
+                  обществом.
+                </p>
+                <p>
+                  В-третьих, основатель Ордена располагает информацией, которую государство на
+                  протяжении десятилетий скрывает от населения.
+                </p>
+                <p>
+                  Проблема заключается в том, что записи, находящиеся у Мити, не обязательно
+                  являются поддельными лишь потому, что их обладатель придерживается радикальной
+                  идеологии.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="back-top-row">
+            <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+          </div>
+        </div>
+      </section>
+      <section id="ch4" class="band blue">
+        <div class="band-inner">
+          <div class="chapter-num">Глава IV</div>
+          <h2 class="chapter-title">За пределами Земли</h2>
+          <p class="chapter-lead">
+            Космическая экспансия, исчезнувшая цивилизация, неизвестный вирус, медицинская экономика
+            и государственные исследовательские программы.
+          </p>
+          <div class="sub-list">
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>4.1. Первая экспедиция и неизвестная цивилизация</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  За несколько лет до наиболее разрушительной стадии Великой катастрофы была
+                  организована научная экспедиция, ставшая одной из самых засекреченных страниц
+                  современной истории.
+                </p>
+                <p>
+                  Первоначально её целью являлось исследование небесного тела, на поверхности
+                  которого были обнаружены необычные геологические и структурные образования.
+                  Полученные сведения не позволяли однозначно определить их происхождение. Однако
+                  после прибытия экспедиции стало ясно, что часть обнаруженных объектов не могла
+                  возникнуть исключительно в результате естественных процессов.
+                </p>
+                <p>
+                  На исследуемой территории находились остатки сооружений, сложные пространственные
+                  конструкции и материалы, указывающие на существование неизвестной высокоразвитой
+                  цивилизации. Признаков её современных обитателей обнаружить не удалось.
+                  Неизвестно, покинули ли они данную территорию, прекратили ли своё существование
+                  или являлись формой жизни, которую человечество пока не способно распознать.
+                </p>
+                <p>Однако экспедиция завершилась трагедией.</p>
+                <p>
+                  В ходе исследовательской программы произошла авария, приведшая к крушению корабля
+                  и прекращению основной части его деятельности. Часть собранных материалов удалось
+                  сохранить благодаря автономному возвращаемому исследовательскому модулю. Среди них
+                  находились данные о найденных сооружениях, образцы неизвестного происхождения и
+                  результаты предварительного анализа.
+                </p>
+                <p>
+                  Первоначально государство объявило экспедицию неудачной, не раскрыв населению
+                  истинную значимость обнаруженных объектов. Материалы были переданы в закрытые
+                  исследовательские учреждения.
+                </p>
+                <p>
+                  Именно среди доставленных образцов впоследствии обнаружили неизвестный
+                  биологический вирус.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>4.2. Происхождение вируса — фиолетовая инфекция</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  На момент обнаружения неизвестный вирус не соответствовал привычным представлениям
+                  о земных заболеваниях. Учёные не могли однозначно определить, являлся ли он
+                  естественным продуктом внеземной среды, частью биологических процессов исчезнувшей
+                  цивилизации или результатом совершенно иных обстоятельств.
+                </p>
+                <p>
+                  В научной документации он получил условное обозначение V-0, тогда как население
+                  впоследствии стало называть заболевание Фиолетовой инфекцией.
+                </p>
+                <p>Первоначально государство было заинтересовано в его изучении.</p>
+                <p>
+                  Однако исследования совпали с периодом стремительного ухудшения атмосферных
+                  условий. Вскоре появились первые признаки распространения заболевания и необычных
+                  экологических изменений, а фиолетовый туман стал одним из главных символов
+                  наступившей катастрофы.
+                </p>
+                <p>Важно, что туман и вирус не являются полностью схожими явлениями.</p>
+                <p>
+                  Туман представляет собой результат нарушения атмосферных процессов и присутствия
+                  опасных загрязнений. Вирус является отдельным биологическим агентом,
+                  распространение которого было связано с чрезвычайной экологической ситуацией.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Что было раньше: Катастрофа (гл. I)</summary>
+                  <p>
+                    Однако в ходе одной из космических исследовательских программ был обнаружен
+                    биологический материал неизвестного происхождения. Его изучение стало частью
+                    закрытой научной программы, результаты которой впоследствии оказались
+                    засекречены.
+                  </p>
+                  <p>
+                    Одновременно с этим защитный атмосферный слой планеты начал стремительно
+                    истончаться. Согласно официальной версии, экологическое истощение и технические
+                    нарушения привели к необратимому повреждению атмосферной оболочки.
+                  </p>
+                  <p>
+                    Вскоре над несколькими регионами появился густой фиолетовый туман неизвестного
+                    состава. Его распространение сопровождалось нарушением экосистем и появлением
+                    опасного заболевания. Некоторые растения перестали подчиняться естественным
+                    циклам роста, почвы изменили свои свойства, а прежде пригодные для жизни
+                    территории оказались непригодными для длительного человеческого пребывания.
+                  </p>
+                </details>
+                <details class="extra">
+                  <summary>Дополнительно: Почему барьеры не остановили болезнь</summary>
+                  <p>
+                    Именно поэтому установка климатических барьеров позволила остановить наиболее
+                    разрушительную стадию Катастрофы, но не смогла полностью устранить само
+                    заболевание.
+                  </p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>4.3. Заболевание в современной жизни</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Современные медицинские технологии позволяют диагностировать заболевание,
+                  контролировать его течение и значительно снижать вероятность тяжёлых осложнений.
+                </p>
+                <p>Однако вирус не был окончательно устранён.</p>
+                <p>
+                  Он продолжает существовать в отдельных загрязнённых территориях, некоторых
+                  изменённых экосистемах и закрытых исследовательских материалах. Вирус передается
+                  не от человека к человеку, а от неконтролуемых территорий с туманом.
+                </p>
+                <p>
+                  Существуют также люди, перенёсшие заболевание в прошлом и продолжающие жить с его
+                  долгосрочными последствиями.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>4.4. Разработка вакцины</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Одним из величайших достижений современной науки стала разработка вакцины против
+                  Фиолетовой инфекции. Вместе с ней появились специализированные терапевтические
+                  программы для людей, уже столкнувшихся с заболеванием.
+                </p>
+                <p>
+                  Производство вакцины требует дорогостоящих ресурсов, сложного оборудования,
+                  квалифицированных специалистов и строгого контроля качества. Вследствие этого
+                  стоимость профилактических и лечебных программ остаётся высокой.
+                </p>
+                <p>
+                  Обеспеченные граждане могут самостоятельно оплачивать медицинское обслуживание,
+                  пользоваться расширенными программами наблюдения и получать необходимую помощь в
+                  частных учреждениях.
+                </p>
+                <p>
+                  Для остальных жителей существует система государственной медицинской поддержки.
+                </p>
+                <p>Но она предусматривает определённые обязательства.</p>
+                <p>
+                  Если гражданин не располагает достаточными средствами для оплаты дорогостоящей
+                  медицинской программы, государство предлагает ему заключить договор о компенсации
+                  расходов.
+                </p>
+                <p>
+                  Согласно условиям такого договора, государство финансирует медицинскую помощь, а
+                  гражданин обязуется в дальнейшем отработать установленный период в одном из
+                  государственных учреждений или предприятий.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Зачем это государству</summary>
+                  <p>Медицинская система решает сразу несколько государственных задач.</p>
+                  <p>
+                    Во-первых, она позволяет сдерживать распространение опасного заболевания и
+                    сохранять трудоспособность населения.
+                  </p>
+                  <p>Во-вторых, обеспечивает финансирование дорогостоящих научных исследований.</p>
+                  <p>
+                    В-третьих, создаёт постоянный поток квалифицированных специалистов в отрасли,
+                    испытывающие нехватку кадров.
+                  </p>
+                  <p>В-четвёртых, укрепляет зависимость граждан от государственных учреждений.</p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>4.5. Современная космическая инфраструктура</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Космическая отрасль представляет собой полноценную экономическую, образовательную
+                  и научную систему.
+                </p>
+                <p>
+                  Наземные космодромы – располагаются за пределами густонаселенных районов. Основные
+                  космодромы находятся в Южном секторе. Орбитальные станции – на орбите находятся
+                  научные и технические комплексы, предназначенные для длительного пребывния.
+                  Удалённые исследовательские комплексы – за пределами основых орбитальных объектов.
+                  Центр управления космическими программами – расположено в Центральном секторе.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>4.6. Секретные архивы и последствия открытий</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Космическая отрасль является одной из причин, по которым государство стремится
+                  сохранять контроль над информацией.
+                </p>
+                <p>
+                  В закрытых архивах могут находиться оригинальные отчёты первой экспедиции,
+                  сведения об обнаруженных образцах, результаты исследований вируса, документы о
+                  первых медицинских программах и записи о разработке Золотых Шипов. Часть этих
+                  материалов способна поставить под сомнение официальную историю катастрофы. Другая
+                  часть представляет значительную коммерческую ценность.
+                </p>
+                <p>
+                  Если частная корпорация получит доступ к перспективной технологии, она может
+                  занять доминирующее положение на рынке. Если независимый исследователь докажет
+                  связь государственных решений с первоначальным распространением вируса, это
+                  приведёт к серьёзному политическому кризису. Если станет известно, что существуют
+                  более доступные способы производства вакцины или модернизации климатических
+                  систем, население начнёт требовать пересмотра действующего порядка.
+                </p>
+                <p>
+                  Именно поэтому далеко не все научные открытия автоматически становятся
+                  общественным достоянием.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="back-top-row">
+            <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+          </div>
+        </div>
+      </section>
+      <section id="ch5" class="band violet">
+        <div class="band-inner">
+          <div class="chapter-num">Глава V</div>
+          <h2 class="chapter-title">Информационная война и цена цифровой свободы</h2>
+          <p class="chapter-lead">
+            Технотриллер, виртуальная реальность, искусственный интеллект, цифровая личность,
+            государственная безопасность и корпоративное противостояние.
+          </p>
+          <div class="sub-list">
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>5.1. Единая цифровая сеть</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  После Великой катастрофы государство разработало централизованную цифровую
+                  инфраструктуру, объединившую информационные системы различных климатических
+                  секторов.
+                </p>
+                <p>
+                  Сегодня через Единую сеть функционируют образовательные учреждения, транспортные
+                  службы, медицинские организации, предприятия, банковские системы,
+                  исследовательские центры и государственная администрация. При этом внутри неё
+                  существуют как государственные, так и частные информационные пространства.
+                </p>
+                <p>Цифровая личность становится своеобразным продолжением человеческой жизни.</p>
+                <p>
+                  Если сведения о человеке оказываются ошибочными, он может столкнуться с проблемами
+                  при трудоустройстве, получении образования или доступе к государственным услугам.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>5.2. Виртуальная реальность и гиперреальность</span
+                ><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Одним из наиболее значительных достижений современной технологической отрасли
+                  стало создание полноценной виртуальной среды.
+                </p>
+                <p>
+                  Так возникла гиперреальность — совокупность цифровых пространств, способных
+                  восприниматься пользователями как самостоятельная социальная среда.
+                </p>
+                <p>
+                  Внутри неё существуют виртуальные города, образовательные учреждения, магазины,
+                  выставки, концерты, театры, игровые пространства, деловые площадки и различные
+                  сообщества. Некоторые граждане проводят внутри неё значительную часть своей жизни,
+                  формируют постоянные социальные связи, работают и создают собственный образ.
+                </p>
+                <p>
+                  Гиперреальность представляет собой не только средство развлечения, но и
+                  самостоятельную экономическую отрасль. Корпорации конкурируют за создание наиболее
+                  реалистичных виртуальных сред, удобных интерфейсов и новых способов цифрового
+                  взаимодействия.
+                </p>
+                <p>
+                  Особую ценность приобретают специалисты по программированию, дизайну, психологии,
+                  искусственному интеллекту, информационной безопасности и моделированию
+                  человеческого поведения.
+                </p>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>5.3. Опасность технологического развития</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Главная проблема современного общества заключается не в самом существовании
+                  технологий, а в том, что скорость их развития значительно превосходит скорость
+                  формирования механизмов общественной защиты.
+                </p>
+                <p>
+                  Государство может принимать новые законы, корпорации — разрабатывать системы
+                  безопасности, а научные учреждения — совершенствовать способы проверки информации.
+                </p>
+                <p>Однако одновременно появляются новые формы нарушения цифровых прав.</p>
+                <p>
+                  Гражданин способен столкнуться с распространением ложной информации от
+                  собственного имени, несанкционированным использованием внешности, ошибочными
+                  записями в официальных системах, нарушением конфиденциальности и незаконной
+                  коммерциализацией персональных данных. Общество сталкивается не только с проблемой
+                  ложной информации, но и с невозможностью уверенно доказать правдивость информации
+                  настоящей.
+                </p>
+                <details class="extra">
+                  <summary>Дополнительно: Орден в цифровом противостоянии (гл. III)</summary>
+                  <p>
+                    Власти обосновывают новые ограничения необходимостью защиты населения от
+                    радикальных движений.
+                  </p>
+                  <p>
+                    При этом Орден использует реальные общественные противоречия в качестве
+                    подтверждения собственной идеологии.
+                  </p>
+                </details>
+              </div>
+            </div>
+            <div class="sub-item">
+              <button class="acc-btn" aria-expanded="false">
+                <span>5.4. Цифровое законодательство</span><span class="acc-icon">+</span>
+              </button>
+              <div class="acc-panel">
+                <p>
+                  Современное государство располагает системой законов, регулирующих цифровую
+                  деятельность.
+                </p>
+                <p>
+                  Официально каждый гражданин обладает правом на сохранение собственной
+                  идентичности, защиту персональных данных, получение достоверной информации о своём
+                  правовом статусе и обращение в соответствующие учреждения в случае нарушения его
+                  цифровых прав. Использование внешности, голоса или индивидуальных особенностей
+                  человека в коммерческих целях требует соответствующего правового основания.
+                  Запрещены незаконное вмешательство в государственные информационные системы,
+                  фальсификация официальных записей, присвоение чужой цифровой личности и
+                  распространение конфиденциальных медицинских сведений.
+                </p>
+                <p>
+                  Однако законодательство допускает ограничение отдельных цифровых прав в интересах
+                  государственной безопасности.
+                </p>
+                <p>
+                  Особенно часто подобные меры применяются в отношении лиц, подозреваемых в
+                  распространении государственной тайны, участии в запрещённых организациях и
+                  причастности к преступлениям.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="back-top-row">
+            <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <section id="tab-info" class="view">
+      <div class="info-section-head green-head">
+        <h2>Дополнительный лор</h2>
+        <p>Подробные справки по устройству мира.</p>
+      </div>
+      <div class="lore-list">
+        <div class="lore-item" data-lore-id="transport">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Транспорт и перемещение между секторами</span><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel">
+            <span class="chapter-tag">Описано в Главе I (п. 1.6)</span>
+            <p>
+              Изоляция климатических регионов не означает полного отсутствия сообщения между ними.
+            </p>
+            <p>
+              После стабилизации атмосферных процессов государство построило систему защищённых
+              транспортных коридоров, благодаря которым граждане получили возможность ежедневно
+              перемещаться между секторами.
+            </p>
+            <p>
+              Основным средством сообщения являются высокоскоростные поезда, движущиеся по
+              специально оборудованным магистралям. На границах климатических зон расположены
+              транзитные станции, контролирующие состояние окружающей среды и пропуск транспорта.
+            </p>
+            <p>
+              Также существуют автономные такси, общественный электротранспорт, грузовые магистрали
+              и подземные маршруты.
+            </p>
+            <p>
+              Поскольку Центральный сектор не предназначен для проживания, в утренние и вечерние
+              часы транспортная система испытывает огромную нагрузку. Ежедневно через неё проходят
+              тысячи студентов, преподавателей, исследователей, чиновников и сотрудников корпораций.
+            </p>
+            <p>
+              Стоимость жилья во многом зависит от расстояния до транспортных линий, ведущих в
+              Центр.
+            </p>
+            <p>
+              Даже два человека с одинаковыми академическими способностями могут находиться в
+              совершенно разных условиях: один ежедневно добирается до университета из обеспеченного
+              района за двадцать минут, другой тратит несколько часов на дорогу из отдалённой части
+              Севера.
+            </p>
+          </div>
+        </div>
+        <div class="lore-item" data-lore-id="columns">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Климатические колонны: устройство и расположение</span
+            ><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel">
+            <span class="chapter-tag">Описано в Главе I (п. 1.4)</span>
+            <p>
+              Современная климатическая система представляет собой огромную сеть сооружений,
+              возникшую на основе первоначальных Золотых Шипов.
+            </p>
+            <p>
+              Центральными элементами этой сети являются Кольцевые климатические колонны —
+              гигантские цилиндрические конструкции, окружённые несколькими подвижными кольцами,
+              энергетическими накопителями и системами циркуляции воздуха.
+            </p>
+            <p>
+              Колонны настолько велики, что видны практически из любой точки окружающих городов. Они
+              являются одновременно архитектурными доминантами, энергетическими станциями и
+              символами спасения человечества.
+            </p>
+            <p>
+              Внутри каждой колонны расположены системы очистки атмосферы, регулирования влажности,
+              распределения тепловой энергии и контроля состояния окружающей среды. Внешние кольца
+              обеспечивают циркуляцию воздушных масс и взаимодействие с энергетическими барьерами.
+            </p>
+            <p>
+              Каждая колонна обладает собственным климатическим ядром, но все они объединены в общую
+              сеть, управление которой осуществляется из Центрального сектора.
+            </p>
+            <p>Колонны выполняют несколько основных функций:</p>
+            <p>● Поддерживают температуру и влажность в пределах соответствующего сектора.</p>
+            <p>● Регулируют направление воздушных потоков и интенсивность осадков.</p>
+            <p>● Ограничивают проникновение опасных атмосферных загрязнений.</p>
+            <p>● Накапливают и перераспределяют возобновляемую энергию.</p>
+            <p>● Контролируют экологическое и эпидемиологическое состояние территорий.</p>
+            <p>● Поддерживают защитные купола и энергетические границы.</p>
+            <p>
+              Климатические сооружения обслуживаются инженерами, специалистами по атмосферным
+              технологиям, биологами и сотрудниками государственных исследовательских подразделений.
+            </p>
+            <p>Самостоятельное вмешательство в их работу запрещено.</p>
+            <p>
+              Колонны являются объектами государственной важности, поскольку даже временное
+              нарушение их функционирования может привести к серьёзным последствиям для целого
+              региона.
+            </p>
+            <p>
+              При этом возможности климатической сети значительно шире, чем утверждает государство.
+              Власти располагают технологиями, позволяющими постепенно улучшать условия жизни в
+              секторах, однако полноценное выравнивание климата не входит в их ближайшие планы.
+            </p>
+            <p>
+              Искусственно поддерживаемый дефицит делает население зависимым от государственных
+              программ, профессионального образования, энергетических льгот и распределения
+              ресурсов.
+            </p>
+          </div>
+        </div>
+        <div class="lore-item" data-lore-id="students">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Студенческая жизнь и академический рейтинг</span><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel">
+            <span class="chapter-tag">Описано в Главе II (п. 2.3–2.5)</span>
+            <p>
+              Несмотря на суровость образовательных законов, повседневная жизнь студентов не состоит
+              исключительно из учёбы.
+            </p>
+            <p>
+              Внутри академии существуют студенческие организации, творческие коллективы, научные
+              кружки, спортивные команды, театральные объединения, дискуссионные клубы и различные
+              формы самоуправления.
+            </p>
+            <p>
+              Студенты заводят друзей, влюбляются, соперничают, участвуют в мероприятиях, строят
+              планы на будущее и постепенно формируют собственное окружение.
+            </p>
+            <p>
+              Многие объединения имеют давнюю историю, влиятельных выпускников и связи с
+              определёнными корпорациями или государственными подразделениями.
+            </p>
+            <p>
+              Вступление в престижное научное сообщество способно оказаться не менее важным для
+              будущей карьеры, чем получение высоких оценок.
+            </p>
+            <p>При этом студенты не проживают внутри образовательного комплекса.</p>
+            <p>
+              После окончания занятий они возвращаются в собственные дома, съёмные квартиры или
+              общежития, расположенные в одном из четырёх жилых секторов.
+            </p>
+            <p>
+              Это позволяет существовать двум самостоятельным пластам ролевой игры: академической
+              жизни и жизни за пределами университета.
+            </p>
+            <p>
+              Один и тот же персонаж может быть успешным студентом, обладающим прекрасной репутацией
+              среди преподавателей, но сталкиваться с серьёзными семейными, финансовыми или личными
+              проблемами дома.
+            </p>
+            <p>
+              Другой может происходить из состоятельной семьи, не испытывать материальных
+              трудностей, но совершенно не соответствовать ожиданиям родителей и академического
+              окружения.
+            </p>
+            <p>
+              Академическая успеваемость является лишь одной составляющей профессионального
+              рейтинга.
+            </p>
+            <p>
+              При распределении выпускников учитываются научные достижения, участие в
+              исследовательских программах, отзывы руководителей, результаты практики,
+              профессиональные навыки и востребованность специальности.
+            </p>
+            <p>
+              Чем выше достижения человека, тем больше у него возможностей самостоятельно выбирать
+              дальнейшую карьеру.
+            </p>
+            <p>
+              Лучшие выпускники могут получать предложения от крупных корпораций, исследовательской
+              академии, государственных ведомств и космических программ.
+            </p>
+            <p>
+              Они обладают возможностью вести переговоры об условиях трудоустройства, продолжать
+              образование и реализовывать собственные разработки.
+            </p>
+            <p>
+              Менее успешные выпускники чаще направляются на те предприятия и в те подразделения,
+              которые испытывают нехватку кадров.
+            </p>
+            <p>
+              Таким образом, государство предоставляет людям возможность социального роста,
+              одновременно сохраняя значительное влияние на их судьбы.
+            </p>
+            <p>
+              В этом мире недостаточно быть просто умным. Необходимо также уметь использовать
+              собственные знания, выстраивать отношения, защищать результаты своей работы и
+              определять, кому именно можно доверять.
+            </p>
+          </div>
+        </div>
+        <div class="lore-item" data-lore-id="roles">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Сюжетные роли</span><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel"><p>Список сюжетных ролей будет добавлен сюда позже.</p></div>
+        </div>
+      </div>
+      <div class="info-section-head blue-head">
+        <h2>Информация о группе</h2>
+        <p>Как вступить и самые важные правила.</p>
+        <p class="collab-line">Мы открыты к сотрудничеству и союзам с другими группами.</p>
+      </div>
+      <div class="lore-list">
+        <div class="lore-item">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Как вступить</span><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel">
+            <p>
+              @ecllow — ролевая по Genshin Impact с комфортным коллективом и большим количеством
+              свободных ролей. Сейчас в разработке много интерактивов: экономика для группы и
+              постоянные ивенты.
+            </p>
+            <div class="step-line">
+              <span class="step-arrow">→</span
+              ><span>Ознакомься с инфо-каналом <strong>@ecllow</strong>.</span>
+            </div>
+            <div class="step-line">
+              <span class="step-arrow">→</span
+              ><span>Выбери роль и напиши владельцу <strong>@OWNKKU</strong>.</span>
+            </div>
+            <div class="step-line">
+              <span class="step-arrow">→</span><span>Заполни анкету и вливайся в чат.</span>
+            </div>
+            <p class="small-note">*Актуальная информация написана в инфо, сверяйтесь там.</p>
+          </div>
+        </div>
+        <div class="lore-item">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Правила: Флуд</span><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel">
+            <div class="rule-item">
+              <span class="rule-key">01.</span> Спам — бан (5+ подряд стикеров/гиф или 3 одинаковых
+              сообщения).
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">04.</span> Слив скринов из ролки или флуда — бан.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">05.</span> Доксинг (слив личных данных) — вечный бан.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">08.</span> Неактив 4 дня без причины — бан. Новички без слов
+              первые сутки — удаление.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">09.</span> Шуточный выход из группы — бан.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">010.</span> Создание недружелюбной атмосферы — бан.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">011.</span> «Своя атмосфера» и толпы (3+ человек), игнорирующие
+              чат — бан.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">1.2.</span> РП-команды против воли участника — варн.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">1.3.</span> Пиар тгк/тт без предупреждения владельца — варн.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">Ссоры:</span> публичные разборки запрещены, правило «СТОП»
+              выполняется мгновенно, за ссору — мут обоим.
+            </div>
+            <div class="rule-more">Полный список правил находится в инфо.</div>
+          </div>
+        </div>
+        <div class="lore-item">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Правила: Ролевой чат</span><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel">
+            <div class="rule-item">
+              <span class="rule-key">01.</span> Вы сами берёте ответственность за чтение (возможны
+              кровь, месиво, 18+).
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">02.</span> Посты от 5 телефонных строчек базовым шрифтом.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">03.</span> Запрещено дробить маленький пост на несколько
+              сообщений.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">07.</span> Обязательны базовые правила грамматики и пунктуации.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">010.</span> Заходя за ожидаемую роль, нельзя менять сорола.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">013.</span> Любые сцены разрешены (блюр по желанию).
+            </div>
+            <div class="rule-more">Полный список правил находится в инфо.</div>
+          </div>
+        </div>
+        <div class="lore-item">
+          <button class="acc-btn" aria-expanded="false">
+            <span>Правила: Норма и чистка</span><span class="acc-icon">+</span>
+          </button>
+          <div class="acc-panel">
+            <div class="rule-item">
+              <span class="rule-key">Недельная норма:</span> 100 сообщений и 1 большой / 1–2 средних
+              / 5 маленьких постов.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">За несоблюдение:</span> варн во флуде / варн в ролевой.
+              Нехватка до 2 сообщений прощается; при удалении на чистке можно вернуться 1 раз.
+            </div>
+            <div class="rule-item">
+              <span class="rule-key">Чистка:</span> каждую пятницу в ±20:00 по киевскому времени.
+              Чат закрывается, проверяются активность и список рестов.
+            </div>
+            <div class="rule-more">Полный список правил указан в инфо.</div>
+          </div>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a class="cta-btn primary" href="https://t.me/ecllow" target="_blank" rel="noopener"
+          >Перейти в группу / инфо</a
+        ><a class="cta-btn secondary" href="https://t.me/OWNKKU" target="_blank" rel="noopener"
+          >Владелец: @OWNKKU</a
+        >
+      </div>
+    </section>
+    <section id="tab-summary" class="view">
+      <div class="band dark">
+        <div class="band-inner summary-body">
+          <h2 class="chapter-title">Коротко о сюжете</h2>
+          <p>
+            Общедоступное описание мира для новых участников ролевой без раскрытия предыстории,
+            закрытых архивов и сюжетных тайн.
+          </p>
+          <h3>Общая концепция</h3>
+          <p>
+            Действие происходит в альтернативной высокотехнологичной современности, где научный
+            прогресс, экологическая энергетика, искусственный интеллект и развитая медицина являются
+            неотъемлемой частью повседневной жизни.
+          </p>
+          <p>
+            Общество существует на пересечении соларпанка и социальной антиутопии. Государство
+            предоставляет гражданам широкие возможности для профессионального развития, образования,
+            предпринимательства и научной деятельности, однако одновременно предъявляет строгие
+            требования к их образу жизни и общественной полезности.
+          </p>
+          <p>
+            Каждый человек имеет возможность построить собственное будущее, но далеко не каждый
+            обладает полной свободой его выбора.
+          </p>
+          <h3>Мир и климатические секторы</h3>
+          <p>
+            Территория страны разделена на четыре климатических сектора, существование которых
+            обеспечивается масштабной системой искусственного управления окружающей средой.
+          </p>
+          <p>
+            Север находится в условиях вечной зимы, Юг — постоянного лета, Восток — непрерывных
+            дождей, а Запад расположен под огромным защитным куполом и погружён в вечную ночь.
+          </p>
+          <p>
+            В самом центре страны располагается единственная территория с идеальным климатом, где
+            находятся главные образовательные, исследовательские, корпоративные и государственные
+            учреждения. Постоянное проживание в Центральном секторе запрещено. Все граждане,
+            независимо от их социального положения, проживают в одном из четырёх жилых регионов.
+          </p>
+          <h3>Образование и академия</h3>
+          <p>Образование является главной гражданской обязанностью.</p>
+          <p>
+            Каждый человек должен получить официально признанную профессиональную квалификацию.
+            Наиболее успешные учащиеся поступают в Центральную академию — огромный многоуровневый
+            образовательный комплекс, объединяющий школы, университеты, аспирантуру и учреждения
+            высшего научного образования. Граждане, не поступившие в университет, продолжают
+            обучение в профильных профессиональных заведениях.
+          </p>
+          <p>
+            Не учиться нельзя. Студенты не могут получить работу. Во время учебы на низких уровнях
+            они получают низерную стипендию.
+          </p>
+          <h3>Наука, государство и предпринимательство</h3>
+          <p>
+            Отдельным учреждением является Академия научных исследований, занимающаяся разработкой
+            современных технологий, медицинских препаратов, климатического оборудования и
+            космических программ.
+          </p>
+          <p>
+            В мире активно существует частный бизнес. Персонажи могут создавать собственные
+            предприятия, разрабатывать коммерческие продукты, заниматься искусством, фармацевтикой,
+            сельским хозяйством, цифровыми технологиями и другими направлениями.
+          </p>
+          <p>
+            Крупные корпорации взаимодействуют с образовательными и государственными учреждениями,
+            конкурируя за квалифицированных специалистов, финансирование и перспективные разработки.
+          </p>
+          <h3>Орден утраченной формы</h3>
+          <p>
+            Одной из наиболее опасных организаций современного общества является Орден утраченной
+            формы. Это радикальный культ, выступающий против технологического прогресса и
+            стремящийся восстановить идеализированное представление о прошлом.
+          </p>
+          <p>
+            Его эстетика основана на французском барокко, Возрождении, старинной философии,
+            театральности и клокпанке.
+          </p>
+          <p>
+            Власти активно противодействуют Ордену, однако борьба с ним также влияет на положение
+            обычных граждан, выступающих против отдельных элементов существующего государственного
+            порядка.
+          </p>
+          <p>
+            Данная сюжетная ветка основана на реалистичном психологическом хорроре, фанатизме,
+            общественных конфликтах и человеческих преступлениях.
+          </p>
+          <h3>Космические исследования и медицина</h3>
+          <p>Космическая отрасль является одним из главных направлений научного развития.</p>
+          <p>
+            Человечество располагает орбитальными станциями, исследовательскими кораблями,
+            специализированными лабораториями и программами изучения других небесных тел.
+          </p>
+          <p>
+            В современном обществе существует опасное заболевание, против которого разработаны
+            вакцина и специализированные медицинские программы.
+          </p>
+          <p>
+            Стоимость медицинского обслуживания остаётся высокой, вследствие чего государство
+            предоставляет гражданам возможность получения дорогостоящей помощи в обмен на
+            последующую профессиональную деятельность.
+          </p>
+          <h3>Современные технологии и информационная война</h3>
+          <p>Практически все сферы общественной жизни связаны с цифровыми технологиями.</p>
+          <p>
+            Искусственный интеллект, виртуальная реальность и гиперреальность предоставляют людям
+            возможность обучаться, работать, общаться, заниматься предпринимательством и создавать
+            собственные цифровые образы.
+          </p>
+          <p>Виртуальный мир существует как полноценная социальная и экономическая среда.</p>
+          <p>
+            Однако развитие технологий сопровождается проблемами цифровой безопасности, нарушением
+            конфиденциальности, распространением недостоверной информации и конфликтами вокруг прав
+            цифровой личности.
+          </p>
+          <p>
+            Истина, репутация, знания и контроль над информацией становятся важнейшими ресурсами
+            современного мира.
+          </p>
+        </div>
+      </div>
+    </section>
+    <footer>@ecllow • Сюжет ролевой</footer>
+    <script>
+      if (window.Telegram && window.Telegram.WebApp) {
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        try {
+          tg.setHeaderColor("#090E1C");
+          tg.setBackgroundColor("#090E1C");
+        } catch (e) {}
+      }
+      const navBtns = document.querySelectorAll(".nav-btn");
+      function switchTab(t) {
+        navBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
+        ["chapters", "info", "summary"].forEach((k) =>
+          document.getElementById("tab-" + k).classList.toggle("active", k === t),
+        );
+      }
+      navBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          switchTab(b.dataset.tab);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }),
+      );
+      function setOpen(b, o) {
+        b.setAttribute("aria-expanded", String(o));
+        b.nextElementSibling.classList.toggle("open", o);
+      }
+      document
+        .querySelectorAll(".acc-btn")
+        .forEach((b) =>
+          b.addEventListener("click", () => setOpen(b, b.getAttribute("aria-expanded") !== "true")),
+        );
+      document.querySelectorAll(".lore-ref-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          switchTab("info");
+          const item = document.querySelector(
+            '.lore-item[data-lore-id="' + b.dataset.openLore + '"]',
+          );
+          setOpen(item.querySelector(".acc-btn"), true);
+          setTimeout(() => item.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+        }),
+      );
+    </script>
+  </body>
 </html>
