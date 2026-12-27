@@ -3,21 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сюжет и мироустройство ролевой</title>
+  <title>Сюжет</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #1D2A62;
-      --sky: #87AECE;
-      --cream: #F5F3D8;
-      --pistachio: #AFD06E;
-      --green: #437118;
-      --ink: #161F45;
-      --ink-soft: #33406A;
-      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --bg: #090E1C;
+      --bg-elev: #0F172A;
+      --bg-green: #0E231D;
+      --bg-violet: #1A1230;
+      --bg-blue: #0E1F38;
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #E5ECF6;
+      --text-soft: #9FB0C7;
+      --lime: #A3E635;
+      --green: #34D399;
+      --blue: #38BDF8;
+      --violet: #A78BFA;
+      --font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -34,58 +39,51 @@
 
     body {
       font-family: var(--font-body);
-      background-color: var(--cream);
-      color: var(--ink);
+      background-color: var(--bg);
+      color: var(--text);
       line-height: 1.65;
       overflow-x: hidden;
       min-height: 100vh;
     }
 
-    /* Шапка-обложка в духе редакционного сайта */
+    /* Шапка — дерзкая, технологичная, без лишних подписей */
     .hero {
-      background: var(--navy);
-      color: var(--cream);
-      padding: 44px 22px 34px;
-      border-bottom-left-radius: 36px;
-      border-bottom-right-radius: 36px;
-      position: relative;
-    }
-
-    .hero-eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--pistachio);
-      margin-bottom: 12px;
-      font-weight: 600;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(124, 58, 237, 0.28), transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.22), transparent 52%),
+        linear-gradient(160deg, #070B16 0%, #0E1A2F 58%, #12152E 100%);
+      padding: 38px 22px 30px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
     }
 
     .hero h1 {
       font-family: var(--font-display);
-      font-size: clamp(34px, 9vw, 48px);
-      font-weight: 600;
+      font-size: clamp(32px, 9vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
       line-height: 1.05;
-      letter-spacing: -0.01em;
-      margin-bottom: 14px;
-      color: var(--cream);
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin-bottom: 10px;
     }
 
     .hero-genres {
       font-size: 13px;
-      color: var(--sky);
-      line-height: 1.5;
-      max-width: 560px;
+      font-weight: 500;
+      color: var(--blue);
+      line-height: 1.55;
+      max-width: 600px;
     }
 
-    /* Навигация — 3 чистые вкладки */
+    /* Липкая навигация — 3 вкладки */
     .nav-wrap {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(245, 243, 216, 0.94);
-      backdrop-filter: blur(10px);
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(29, 42, 98, 0.12);
+      background: rgba(9, 14, 28, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
     }
 
     .nav {
@@ -100,124 +98,192 @@
 
     .nav-btn {
       flex: 1 0 auto;
-      border: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
       background: transparent;
-      color: var(--navy);
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 600;
+      color: var(--text-soft);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
       padding: 9px 14px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: all 0.2s ease;
       white-space: nowrap;
     }
 
     .nav-btn.active {
-      background: var(--green);
-      color: var(--cream);
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #07110C;
     }
 
-    /* Контейнеры вкладок */
     .view {
       display: none;
-      animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.25s ease;
     }
     .view.active {
       display: block;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Полноширинные цветовые полосы (главы без "карточек-рамок") */
+    /* Список глав с кратким описанием */
+    .toc-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 18px 8px;
+    }
+
+    .toc-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+    }
+
+    .toc-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 16px 4px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.2s ease, padding-left 0.2s ease;
+    }
+
+    .toc-card:active {
+      background: rgba(52, 211, 153, 0.08);
+      padding-left: 10px;
+    }
+
+    .toc-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .toc-num {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+
+    .toc-arrow {
+      color: var(--violet);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .toc-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+
+    .toc-desc {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      line-height: 1.48;
+    }
+
+    /* Полноширинные цветовые секции глав */
     .band {
-      padding: 36px 22px;
-      max-width: 100%;
+      padding: 34px 20px;
+      border-top: 1px solid var(--line);
     }
     .band-inner {
       max-width: 680px;
       margin: 0 auto;
     }
 
-    .band.cream {
-      background: var(--cream);
-      color: var(--ink);
-    }
+    .band.dark { background: var(--bg); }
     .band.green {
-      background: var(--green);
-      color: var(--cream);
-      border-radius: 32px;
-      margin: 10px 10px;
+      background: linear-gradient(175deg, #0D221B 0%, #091517 100%);
+      border-top-color: rgba(52, 211, 153, 0.28);
     }
-    .band.navy {
-      background: var(--navy);
-      color: var(--cream);
-      border-radius: 32px;
-      margin: 10px 10px;
+    .band.violet {
+      background: linear-gradient(175deg, #1B1233 0%, #0C0E1E 100%);
+      border-top-color: rgba(167, 139, 250, 0.32);
     }
-    .band.sky {
-      background: rgba(135, 174, 206, 0.24);
-      color: var(--ink);
-      border-radius: 32px;
-      margin: 10px 10px;
+    .band.blue {
+      background: linear-gradient(175deg, #0E213C 0%, #091122 100%);
+      border-top-color: rgba(56, 189, 248, 0.3);
     }
 
     .chapter-num {
+      font-family: var(--font-display);
       font-size: 11px;
+      font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      font-weight: 600;
-      opacity: 0.78;
+      color: var(--lime);
       margin-bottom: 6px;
     }
-
-    .band.green .chapter-num,
-    .band.navy .chapter-num {
-      color: var(--pistachio);
-      opacity: 1;
-    }
+    .band.violet .chapter-num { color: var(--violet); }
+    .band.blue .chapter-num { color: var(--blue); }
 
     .chapter-title {
       font-family: var(--font-display);
-      font-size: clamp(28px, 7vw, 38px);
-      font-weight: 600;
-      line-height: 1.08;
-      margin-bottom: 10px;
+      font-size: clamp(24px, 6.5vw, 32px);
+      font-weight: 800;
+      line-height: 1.12;
+      color: #FFFFFF;
+      margin-bottom: 8px;
     }
 
     .chapter-lead {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 18px;
-      line-height: 1.4;
-      opacity: 0.88;
-      margin-bottom: 18px;
+      font-size: 14px;
+      color: var(--text-soft);
+      font-weight: 500;
+      margin-bottom: 20px;
     }
 
     .chapter-body p {
       margin-bottom: 12px;
       font-size: 15px;
+      color: var(--text);
     }
 
     .chapter-body h3 {
       font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 600;
-      margin: 22px 0 8px;
-      line-height: 1.15;
+      font-size: 19px;
+      font-weight: 700;
+      margin: 24px 0 8px;
+      color: var(--green);
+      line-height: 1.25;
     }
+    .band.violet .chapter-body h3 { color: var(--violet); }
+    .band.blue .chapter-body h3 { color: var(--blue); }
 
     .chapter-body h4 {
-      font-family: var(--font-body);
-      font-size: 14px;
-      font-weight: 600;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin: 16px 0 6px;
-      opacity: 0.9;
+      margin: 18px 0 6px;
+      color: var(--lime);
     }
 
     .chapter-body ul {
@@ -230,36 +296,72 @@
     }
 
     .quote-note {
-      font-family: var(--font-display);
+      font-size: 14px;
       font-style: italic;
-      font-size: 17px;
-      padding: 12px 0 12px 16px;
-      border-left: 2px solid var(--green);
-      margin: 14px 0 20px;
-      color: var(--ink-soft);
+      padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--violet);
+      margin: 12px 0 18px;
+      color: #CBD5E1;
     }
 
-    /* Раскрывающиеся блоки (дополнительный контекст внутри глав) */
+    /* Кнопка-отсылка к дополнительному лору */
+    .lore-ref-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 6px 10px 0;
+      padding: 8px 13px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 999px;
+      color: #DDD6FE;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Кнопка возврата к списку глав в конце каждой главы */
+    .back-top-row {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.28);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .back-top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--blue);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+
+    /* Аккордеоны (с более плотным читаемым шрифтом) */
     .accordion {
       margin-top: 16px;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
-      border-color: rgba(29, 42, 98, 0.2);
-    }
-    .band.green .accordion,
-    .band.navy .accordion {
-      border-color: rgba(245, 243, 216, 0.28);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
     }
 
     .acc-btn {
       width: 100%;
       background: transparent;
       border: none;
-      color: inherit;
-      font-family: var(--font-body);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 13px 2px;
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -269,10 +371,11 @@
     }
 
     .acc-icon {
-      font-family: var(--font-display);
       font-size: 22px;
+      font-weight: 600;
       line-height: 1;
-      transition: transform 0.25s ease;
+      color: var(--lime);
+      transition: transform 0.2s ease;
     }
     .acc-btn[aria-expanded="true"] .acc-icon {
       transform: rotate(45deg);
@@ -280,22 +383,41 @@
 
     .acc-panel {
       display: none;
-      padding: 0 2px 16px;
+      padding: 0 2px 18px;
       font-size: 14.5px;
-      line-height: 1.6;
-      opacity: 0.94;
+      font-weight: 500;
+      line-height: 1.62;
+      color: var(--text);
     }
     .acc-panel.open {
       display: block;
     }
-
-    /* Чистый список ролей Ордена без тяжёлой сетки */
-    .role-list {
-      margin: 12px 0;
+    .acc-panel p {
+      margin-bottom: 10px;
     }
+    .acc-panel ul {
+      padding-left: 18px;
+      margin: 6px 0 12px;
+    }
+    .acc-panel li {
+      margin-bottom: 6px;
+    }
+
+    .chapter-tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    /* Список ролей Ордена */
+    .role-list { margin: 12px 0; }
     .role-item {
       padding: 12px 0;
-      border-bottom: 1px solid rgba(245, 243, 216, 0.22);
+      border-bottom: 1px solid rgba(167, 139, 250, 0.22);
     }
     .role-head {
       display: flex;
@@ -306,86 +428,57 @@
     }
     .role-name {
       font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--pistachio);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--lime);
     }
     .role-slots {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--cream);
-      opacity: 0.85;
+      font-weight: 700;
+      color: var(--violet);
     }
 
-    /* Компактное оглавление глав */
-    .toc-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 18px 22px 6px;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-    .toc-link {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--navy);
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(135, 174, 206, 0.26);
-    }
-
-    /* Дополнительный лор — переворачивающиеся или раскрывающиеся акценты */
+    /* Вкладка дополнительного лора */
     .lore-intro {
-      padding: 28px 22px 10px;
+      padding: 26px 20px 8px;
       max-width: 680px;
       margin: 0 auto;
     }
     .lore-intro h2 {
       font-family: var(--font-display);
-      font-size: 34px;
-      color: var(--navy);
+      font-size: 26px;
+      font-weight: 800;
+      color: #FFFFFF;
       margin-bottom: 6px;
     }
     .lore-intro p {
-      font-size: 14.5px;
-      color: var(--ink-soft);
+      font-size: 14px;
+      color: var(--text-soft);
     }
 
     .lore-list {
       max-width: 680px;
-      margin: 12px auto 0;
-      padding: 0 22px 48px;
+      margin: 10px auto 0;
+      padding: 0 20px 44px;
     }
     .lore-item {
-      border-bottom: 1px solid rgba(29, 42, 98, 0.18);
-    }
-    .lore-item .acc-btn {
-      font-family: var(--font-display);
-      font-size: 23px;
-      font-weight: 600;
-      color: var(--navy);
-      padding: 16px 0;
-    }
-    .lore-item .acc-panel p {
-      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line);
     }
 
     footer {
       text-align: center;
-      padding: 28px 20px 44px;
+      padding: 24px 20px 40px;
       font-size: 12px;
-      color: var(--ink-soft);
+      color: var(--text-soft);
+      border-top: 1px solid var(--line);
     }
   </style>
 </head>
 <body>
 
   <header class="hero">
-    <div class="hero-eyebrow">Справочник мира</div>
-    <h1>Сюжет и мироустройство ролевой</h1>
-    <p class="hero-genres">Жанры: соларпанк, социальная антиутопия, научная фантастика, политическая драма, закрытая академия, технотриллер, психологический хоррор, клокпанк.</p>
+    <h1>Сюжет</h1>
+    <p class="hero-genres">Жанры: соларпанк, киберпанк, социальная антиутопия, технотриллер, закрытая академия, научная фантастика, психологический хоррор, клокпанк, политическая драма.</p>
   </header>
 
   <div class="nav-wrap">
@@ -396,18 +489,43 @@
     </nav>
   </div>
 
-  <!-- ВКЛАДКА 1: ГЛАВЫ СЮЖЕТА (отредактированный текст) -->
+  <!-- ВКЛАДКА 1: ГЛАВЫ СЮЖЕТА -->
   <main id="tab-chapters" class="view active">
-    <div class="toc-row">
-      <a class="toc-link" href="#ch1">Глава I</a>
-      <a class="toc-link" href="#ch2">Глава II</a>
-      <a class="toc-link" href="#ch3">Глава III</a>
-      <a class="toc-link" href="#ch4">Глава IV</a>
-      <a class="toc-link" href="#ch5">Глава V</a>
-    </div>
+
+    <!-- Список глав с кратким описанием -->
+    <section id="chapters-toc" class="toc-wrap">
+      <div class="toc-title">Список глав</div>
+      <div class="toc-list">
+        <a class="toc-card" href="#ch1">
+          <div class="toc-card-top"><span class="toc-num">Глава I</span><span class="toc-arrow">↓</span></div>
+          <div class="toc-name">Мир, переживший собственное будущее</div>
+          <div class="toc-desc">Устройство альтернативной современности, Великая Катастрофа и Золотые Шипы. Пять климатических секторов, транспорт и технократическая власть.</div>
+        </a>
+        <a class="toc-card" href="#ch2">
+          <div class="toc-card-top"><span class="toc-num">Глава II</span><span class="toc-arrow">↓</span></div>
+          <div class="toc-name">Образование как высший закон</div>
+          <div class="toc-desc">Обязательная квалификация, ярусная структура Центральной академии и закрытые научные отделы. Внутренняя автономия системы и истоки бунтарского движения.</div>
+        </a>
+        <a class="toc-card" href="#ch3">
+          <div class="toc-card-top"><span class="toc-num">Глава III</span><span class="toc-arrow">↓</span></div>
+          <div class="toc-name">Орден утраченной формы</div>
+          <div class="toc-desc">История радикального культа прошлого, личность Мити и эстетика барокко с клокпанком. Иерархия Первого контура, внутренние конфликты и угроза государству.</div>
+        </a>
+        <a class="toc-card" href="#ch4">
+          <div class="toc-card-top"><span class="toc-num">Глава IV</span><span class="toc-arrow">↓</span></div>
+          <div class="toc-name">За пределами Земли</div>
+          <div class="toc-desc">Секретная первая экспедиция, происхождение Фиолетовой инфекции и цена вакцины. Космическая инфраструктура и политические тайны закрытых архивов.</div>
+        </a>
+        <a class="toc-card" href="#ch5">
+          <div class="toc-card-top"><span class="toc-num">Глава V</span><span class="toc-arrow">↓</span></div>
+          <div class="toc-name">Информационная война и цена цифровой свободы</div>
+          <div class="toc-desc">Единая цифровая сеть, гиперреальность и уязвимость цифровой личности. Правовые границы технологий и борьба за контроль над информацией.</div>
+        </a>
+      </div>
+    </section>
 
     <!-- ГЛАВА I -->
-    <section id="ch1" class="band cream">
+    <section id="ch1" class="band dark">
       <div class="band-inner chapter-body">
         <div class="chapter-num">Глава I</div>
         <h2 class="chapter-title">Мир, переживший собственное будущее</h2>
@@ -445,6 +563,7 @@
         <p>Управление осуществляется из Центрального сектора. Колонны настолько велики, что видны практически из любой точки окружающих городов.</p>
         <p>Внутри каждой колонны расположены системы очистки атмосферы, регулирования влажности, распределения тепловой энергии и контроля состояния окружающей среды. Внешние кольца обеспечивают циркуляцию воздушных масс и взаимодействие с энергетическими барьерами.</p>
         <p>Самостоятельное вмешательство в их работу запрещено. Колонны являются объектами государственной важности, поскольку даже временное нарушение их функционирования может привести к серьёзным последствиям для целого региона.</p>
+        <button class="lore-ref-btn" data-open-lore="columns">→ Подробнее о колоннах в Дополнительном лоре</button>
 
         <h3>1.5. Территориальное устройство</h3>
         <p>Страна разделена на четыре основных климатических сектора, расположенных вокруг единственной территории с практически идеальными условиями для жизни — Центрального сектора.</p>
@@ -490,6 +609,7 @@
 
         <h3>1.6. Устройство городов</h3>
         <p>Основным средством сообщения являются высокоскоростные поезда, движущиеся по специально оборудованным магистралям. На границах климатических зон расположены транзитные станции, контролирующие состояние окружающей среды и пропуск транспорта. Также существуют автономные такси, общественный электротранспорт, грузовые магистрали и подземные маршруты.</p>
+        <button class="lore-ref-btn" data-open-lore="transport">→ Подробнее о транспорте в Дополнительном лоре</button>
         <p>Современное государство представляет собой технократическую систему, в которой политическое влияние тесно связано с научными заслугами, образованием, профессиональными достижениями и доступом к стратегическим ресурсам.</p>
         <p>Несмотря на высокий уровень государственного контроля, частная собственность и предпринимательство существуют и активно развиваются. Особенно успешными считаются предприниматели, сумевшие превратить научную разработку в коммерческий продукт. Это приводит к появлению особой социальной группы — научно-предпринимательской элиты. Её представители обладают не только значительными финансовыми ресурсами, но и знаниями, политическими связями и возможностью влиять на общественные процессы.</p>
         <p>Существуют также подпольные предприятия и нелегальный рынок запрещённых товаров. Например, курение официально запрещено из-за строгих экологических и медицинских требований.</p>
@@ -502,6 +622,10 @@
           <div class="acc-panel">
             <p>Помимо современных экологических кварталов существуют районы, сохраняющие эстетику различных исторических эпох. Особое место занимает ретроквартал, архитектура и культурная жизнь которого вдохновлены 1960–1970-ми годами: джазовые клубы, музыкальные магазины, небольшие театры, винтажные рестораны, антикварные лавки, кинозалы и мастерские.</p>
           </div>
+        </div>
+
+        <div class="back-top-row">
+          <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
         </div>
       </div>
     </section>
@@ -535,6 +659,7 @@
 
         <h4>Средние ярусы — университеты</h4>
         <p>Средняя и наиболее обширная часть комплекса отведена университетскому образованию. Между факультетами существует конкуренция за финансирование, государственное внимание, доступ к дорогостоящему оборудованию и перспективным студентам. Студенты могут участвовать в междисциплинарных проектах, взаимодействовать с корпорациями, заниматься исследовательской деятельностью и постепенно формировать профессиональные связи.</p>
+        <button class="lore-ref-btn" data-open-lore="students">→ Подробнее о студенческой жизни в Дополнительном лоре</button>
 
         <h4>Верхние ярусы — магистратура и аспирантура</h4>
         <p>Доступ к верхним ярусам предоставляется студентам, продолжившим образование после получения основной университетской квалификации. На этом этапе обучение становится значительно более индивидуальным. Студенты работают над диссертациями, собственными исследованиями, коммерческими разработками и государственными проектами.</p>
@@ -578,11 +703,15 @@
             </ul>
           </div>
         </div>
+
+        <div class="back-top-row">
+          <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+        </div>
       </div>
     </section>
 
     <!-- ГЛАВА III -->
-    <section id="ch3" class="band navy">
+    <section id="ch3" class="band violet">
       <div class="band-inner chapter-body">
         <div class="chapter-num">Глава III</div>
         <h2 class="chapter-title">Орден утраченной формы</h2>
@@ -662,11 +791,15 @@
         <h3>3.10. Орден как угроза государству</h3>
         <p>Для властей Орден представляет опасность сразу по нескольким причинам. Во-первых, организация причастна к серьёзным преступлениям и представляет непосредственную угрозу населению. Во-вторых, её идеология направлена против основ государственной системы обязательного образования, технологического развития и научного управления обществом. В-третьих, основатель Ордена располагает информацией, которую государство на протяжении десятилетий скрывает от населения.</p>
         <p>Проблема заключается в том, что записи, находящиеся у Мити, не обязательно являются поддельными лишь потому, что их обладатель придерживается радикальной идеологии.</p>
+
+        <div class="back-top-row">
+          <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+        </div>
       </div>
     </section>
 
     <!-- ГЛАВА IV -->
-    <section id="ch4" class="band sky">
+    <section id="ch4" class="band blue">
       <div class="band-inner chapter-body">
         <div class="chapter-num">Глава IV</div>
         <h2 class="chapter-title">За пределами Земли</h2>
@@ -703,11 +836,15 @@
         <h3>4.6. Секретные архивы и политические последствия открытий</h3>
         <p>Космическая отрасль является одной из причин, по которым государство стремится сохранять контроль над информацией. В закрытых архивах могут находиться оригинальные отчёты первой экспедиции, сведения об обнаруженных образцах, результаты исследований вируса, документы о первых медицинских программах и записи о разработке Золотых Шипов. Часть этих материалов способна поставить под сомнение официальную историю катастрофы. Другая часть представляет значительную коммерческую ценность.</p>
         <p>Если частная корпорация получит доступ к перспективной технологии, она может занять доминирующее положение на рынке. Если независимый исследователь докажет связь государственных решений с первоначальным распространением вируса, это приведёт к серьёзному политическому кризису. Если станет известно, что существуют более доступные способы производства вакцины или модернизации климатических систем, население начнёт требовать пересмотра действующего порядка. Именно поэтому далеко не все научные открытия автоматически становятся общественным достоянием.</p>
+
+        <div class="back-top-row">
+          <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+        </div>
       </div>
     </section>
 
     <!-- ГЛАВА V -->
-    <section id="ch5" class="band cream">
+    <section id="ch5" class="band dark">
       <div class="band-inner chapter-body">
         <div class="chapter-num">Глава V</div>
         <h2 class="chapter-title">Информационная война и цена цифровой свободы</h2>
@@ -729,6 +866,10 @@
         <h3>5.4. Цифровое законодательство</h3>
         <p>Современное государство располагает системой законов, регулирующих цифровую деятельность. Официально каждый гражданин обладает правом на сохранение собственной идентичности, защиту персональных данных, получение достоверной информации о своём правовом статусе и обращение в соответствующие учреждения в случае нарушения его цифровых прав. Использование внешности, голоса или индивидуальных особенностей человека в коммерческих целях требует соответствующего правового основания. Запрещены незаконное вмешательство в государственные информационные системы, фальсификация официальных записей, присвоение чужой цифровой личности и распространение конфиденциальных медицинских сведений.</p>
         <p>Однако законодательство допускает ограничение отдельных цифровых прав в интересах государственной безопасности. Особенно часто подобные меры применяются в отношении лиц, подозреваемых в распространении государственной тайны, участии в запрещённых организациях и причастности к преступлениям.</p>
+
+        <div class="back-top-row">
+          <a class="back-top-btn" href="#chapters-toc">↑ К списку глав</a>
+        </div>
       </div>
     </section>
   </main>
@@ -737,84 +878,64 @@
   <section id="tab-lore" class="view">
     <div class="lore-intro">
       <h2>Дополнительный лор</h2>
-      <p>Расширенные детали устройства мира — открываются по нажатию.</p>
+      <p>Подробные справки по устройству мира. Нажимайте на пункт, чтобы раскрыть детали.</p>
     </div>
     <div class="lore-list">
-      <div class="lore-item">
+      <div class="lore-item" data-lore-id="transport">
         <button class="acc-btn" aria-expanded="false">
-          <span>Транспорт и дорога в Центр</span>
+          <span>Транспорт и перемещение между секторами</span>
           <span class="acc-icon">+</span>
         </button>
         <div class="acc-panel">
-          <p>Поскольку Центральный сектор не предназначен для проживания, в утренние и вечерние часы транспортная система испытывает огромную нагрузку. Ежедневно через неё проходят тысячи студентов, преподавателей, исследователей, чиновников и сотрудников корпораций.</p>
-          <p>Стоимость жилья во многом зависит от расстояния до транспортных линий, ведущих в Центр: один ежедневно добирается до университета из обеспеченного района за двадцать минут, другой тратит несколько часов на дорогу из отдалённой части Севера.</p>
+          <span class="chapter-tag">Описано в Главе I (п. 1.6)</span>
+          <p>Изоляция климатических регионов не означает полного отсутствия сообщения между ними. После стабилизации атмосферных процессов государство построило систему защищённых транспортных коридоров, благодаря которым граждане ежедневно перемещаются между секторами.</p>
+          <p>Основное средство сообщения — <strong>высокоскоростные поезда</strong>, движущиеся по специально оборудованным защищённым магистралям. На границах климатических зон стоят транзитные станции: они контролируют состояние окружающей среды, проверяют пропуска и фильтруют воздух при переходе между секторами.</p>
+          <p>Внутри городов также работают автономные такси, общественный электротранспорт, грузовые магистрали и подземные маршруты (особенно развитые на Севере и Востоке).</p>
+          <p>Поскольку в Центральном секторе запрещено постоянное проживание, утром и вечером транспортная система испытывает огромную нагрузку: ежедневно по ней едут тысячи студентов, преподавателей, исследователей, чиновников и сотрудников корпораций. Из-за этого цена жилья напрямую зависит от расстояния до линий, ведущих в Центр: один человек добирается за 20 минут из обеспеченного района, другой тратит несколько часов с окраины Севера.</p>
         </div>
       </div>
 
-      <div class="lore-item">
+      <div class="lore-item" data-lore-id="columns">
         <button class="acc-btn" aria-expanded="false">
-          <span>Климатические колонны: подробнее</span>
+          <span>Климатические колонны: устройство и расположение</span>
           <span class="acc-icon">+</span>
         </button>
         <div class="acc-panel">
-          <p>Колонны поддерживают температуру и влажность в секторе, регулируют направление воздушных потоков и интенсивность осадков, ограничивают проникновение опасных загрязнений, накапливают и перераспределяют возобновляемую энергию, контролируют экологическое и эпидемиологическое состояние территорий и поддерживают защитные купола.</p>
-          <p>Возможности климатической сети значительно шире, чем утверждает государство, однако полноценное выравнивание климата не входит в его ближайшие планы.</p>
+          <span class="chapter-tag">Описано в Главе I (п. 1.4)</span>
+          <p><strong>Как выглядят:</strong> гигантские цилиндрические конструкции, возникшие на основе первоначальных Золотых Шипов. Каждая колонна окружена несколькими массивными подвижными кольцами, энергетическими накопителями и системами циркуляции воздуха. Они настолько высоки, что служат главными архитектурными доминантами и видны практически из любой точки окружающих городов.</p>
+          <p><strong>Где находятся:</strong> каждая колонна стоит в своём климатическом секторе — на Севере, Юге, Востоке и Западе — формируя единую замкнутую сеть. Несмотря на автономное климатическое ядро внутри каждой башни, центральный пульт управления всей сетью расположен в <strong>Центральном секторе</strong>.</p>
+          <p><strong>Основные функции:</strong></p>
+          <ul>
+            <li>Поддерживают температуру и влажность в пределах соответствующего сектора.</li>
+            <li>Регулируют направление воздушных потоков и интенсивность осадков.</li>
+            <li>Ограничивают проникновение опасных атмосферных загрязнений и фиолетового тумана.</li>
+            <li>Накапливают и перераспределяют возобновляемую энергию.</li>
+            <li>Контролируют экологическое и эпидемиологическое состояние территорий.</li>
+            <li>Поддерживают защитные купола и энергетические границы.</li>
+          </ul>
+          <p>Обслуживаются инженерами, биологами и госспециалистами; любое самостоятельное вмешательство в их работу строго запрещено. При этом реальные возможности сети значительно шире официально заявленных — выровнять климат можно было бы, но искусственный дефицит удерживает население в зависимости от государства.</p>
         </div>
       </div>
 
-      <div class="lore-item">
+      <div class="lore-item" data-lore-id="students">
         <button class="acc-btn" aria-expanded="false">
           <span>Студенческая жизнь и академический рейтинг</span>
           <span class="acc-icon">+</span>
         </button>
         <div class="acc-panel">
-          <p>Внутри академии существуют студенческие организации, творческие коллективы, научные кружки, спортивные команды, театральные объединения, дискуссионные клубы и различные формы самоуправления.</p>
-          <p>При распределении выпускников учитываются научные достижения, участие в исследовательских программах, отзывы руководителей, результаты практики, профессиональные навыки и востребованность специальности.</p>
-        </div>
-      </div>
-
-      <div class="lore-item">
-        <button class="acc-btn" aria-expanded="false">
-          <span>Медицинские контракты и космос</span>
-          <span class="acc-icon">+</span>
-        </button>
-        <div class="acc-panel">
-          <p>Особенно большое количество государственных договоров о компенсации медицинских расходов связано с космической отраслью. Граждане могут получать должности инженеров, медицинских специалистов, аналитиков, технических работников, операторов исследовательского оборудования и сотрудников наземных станций — на Земле, орбитальных комплексах и удалённых станциях.</p>
-          <p>Срок обязательной работы зависит от стоимости предоставленной помощи и условий контракта.</p>
-        </div>
-      </div>
-
-      <div class="lore-item">
-        <button class="acc-btn" aria-expanded="false">
-          <span>Цифровые копии и этические споры</span>
-          <span class="acc-icon">+</span>
-        </button>
-        <div class="acc-panel">
-          <p>Современные системы позволяют создавать цифровые модели человеческой личности, воспроизводящие стиль речи, привычки и характерные реакции человека. Появляются цифровые представители известных людей, виртуальные преподаватели, интеллектуальные помощники и реконструкции умерших.</p>
-          <p>Окончательного юридического ответа на вопросы об их правах и собственности на момент начала ролевой не существует.</p>
-        </div>
-      </div>
-
-      <div class="lore-item">
-        <button class="acc-btn" aria-expanded="false">
-          <span>Основные сюжетные акты (общая дуга)</span>
-          <span class="acc-icon">+</span>
-        </button>
-        <div class="acc-panel">
-          <p><strong>Пролог. Период относительной стабильности</strong> — благополучие на поверхности, накопление локальных проблем.</p>
-          <p><strong>Акт I. Противоречие</strong> — в Центральной академии обнаруживаются данные о реальных возможностях климатических стабилизаторов; материалы засекречивают.</p>
-          <p><strong>Акт II. Возвращение прошлого</strong> — всплывают фрагменты архивов первой космической экспедиции, растёт внимание к Ордену и его основателю.</p>
-          <p><strong>Акт III. Кризис доверия</strong> — масштабная информационная война, давление на студентов и исследователей.</p>
-          <p><strong>Акт IV. Новая экспедиция</strong> — подготовка новой космической программы к объектам исчезнувшей цивилизации.</p>
-          <p><strong>Акт V. Будущее цивилизации</strong> — открытый финал, исход которого формируют действия персонажей.</p>
+          <span class="chapter-tag">Описано в Главе II (п. 2.3–2.5)</span>
+          <p>Повседневная жизнь студентов не ограничивается одними лекциями и экзаменами. Внутри Центральной академии действуют студенческие организации, творческие коллективы, научные кружки, спортивные команды, театральные объединения, дискуссионные клубы и органы самоуправления.</p>
+          <p>Многие объединения имеют долгую историю, влиятельных выпускников и негласные связи с корпорациями или государственными ведомствами. Поэтому попадание в престижное научное сообщество порой важнее для карьеры, чем идеальные оценки.</p>
+          <p><strong>Две жизни сразу:</strong> студенты не живут внутри академии — после пар они разъезжаются по домам, съёмным квартирам или общежитиям в одном из четырёх жилых секторов. Это позволяет совмещать академические интриги с бытовыми, семейными или финансовыми проблемами за стенами кампуса.</p>
+          <p><strong>Рейтинг и распределение:</strong> при выпуске учитываются не только оценки, но и научные достижения, участие в проектах, отзывы руководителей, результаты практики, навыки и востребованность профессии. Лучшие получают предложения от корпораций, Академии научных исследований и космических программ; менее успешные отправляются туда, где не хватает кадров.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ВКЛАДКА 3: КОРОТКО О СЮЖЕТЕ (Глава VI из отредактированного файла) -->
+  <!-- ВКЛАДКА 3: КОРОТКО О СЮЖЕТЕ -->
   <section id="tab-summary" class="view">
-    <div class="band cream">
+    <div class="band dark">
       <div class="band-inner chapter-body">
         <div class="chapter-num">Глава VI</div>
         <h2 class="chapter-title">Краткое содержание сюжета</h2>
@@ -852,22 +973,20 @@
   </section>
 
   <footer>
-    Архив мироустройства • Telegram Mini App
+    Сюжет • Telegram Mini App
   </footer>
 
   <script>
-    // Инициализация Telegram Web App
     if (window.Telegram && window.Telegram.WebApp) {
       const tg = window.Telegram.WebApp;
       tg.ready();
       tg.expand();
       try {
-        tg.setHeaderColor('#1D2A62');
-        tg.setBackgroundColor('#F5F3D8');
+        tg.setHeaderColor('#090E1C');
+        tg.setBackgroundColor('#090E1C');
       } catch (e) {}
     }
 
-    // Переключение 3 вкладок
     const navBtns = document.querySelectorAll('.nav-btn');
     const views = {
       chapters: document.getElementById('tab-chapters'),
@@ -875,19 +994,39 @@
       summary: document.getElementById('tab-summary')
     };
 
+    function switchTab(target) {
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+      Object.keys(views).forEach(key => {
+        views[key].classList.toggle('active', key === target);
+      });
+    }
+
     navBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        navBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const target = btn.dataset.tab;
-        Object.keys(views).forEach(key => {
-          views[key].classList.toggle('active', key === target);
-        });
+        switchTab(btn.dataset.tab);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
-    // Раскрывающиеся блоки (аккордеоны)
+    // Переход из глав прямо к нужному раскрытому пункту в Дополнительном лоре
+    document.querySelectorAll('.lore-ref-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const loreId = btn.dataset.openLore;
+        switchTab('lore');
+        const targetItem = document.querySelector(`.lore-item[data-lore-id="${loreId}"]`);
+        if (targetItem) {
+          const accBtn = targetItem.querySelector('.acc-btn');
+          const panel = targetItem.querySelector('.acc-panel');
+          accBtn.setAttribute('aria-expanded', 'true');
+          panel.classList.add('open');
+          setTimeout(() => {
+            targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        }
+      });
+    });
+
+    // Раскрывающиеся блоки
     document.querySelectorAll('.acc-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const expanded = btn.getAttribute('aria-expanded') === 'true';
