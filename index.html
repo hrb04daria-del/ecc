@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Архив Сюжета — Ролевая</title>
+
+  <!-- Официальный скрипт для работы внутри Telegram Mini App -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Tailwind CSS для адаптивной сетки и удобства -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Шрифты Inter и Space Grotesk для чистоты и легкого футуризма -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            archive: {
+              bg: '#0c1210',
+              surface: '#131d19',
+              card: '#17231e',
+              border: '#253830',
+              emerald: '#2dd4bf',
+              emeraldDark: '#10b981',
+              amber: '#f5b041',
+              amberSoft: '#f8c471',
+              text: '#e8f0ec',
+              muted: '#8da399',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Базовые настройки и фон в стиле solarpunk-архива */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0c1210;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(245, 176, 65, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+      color: #e8f0ec;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Тонкая декоративная сетка на фоне */
+    .archive-grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(45, 212, 191, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(45, 212, 191, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* === 3D ПЕРЕВОРАЧИВАЮЩИЕСЯ КАРТОЧКИ (Flip Cards) === */
+    .flip-scene {
+      perspective: 1200px;
+      height: 290px;
+      cursor: pointer;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-scene.is-flipped .flip-card {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem;
+      border: 1px solid #253830;
+      box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .flip-front {
+      background: linear-gradient(155deg, rgba(25, 39, 33, 0.96) 0%, rgba(16, 26, 22, 0.98) 100%);
+    }
+
+    .flip-front::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 1.25rem 1.25rem 0 0;
+      background: linear-gradient(90deg, #10b981, #f5b041);
+      opacity: 0.85;
+    }
+
+    .flip-back {
+      background: linear-gradient(155deg, #16241e 0%, #101915 100%);
+      border-color: rgba(245, 176, 65, 0.4);
+      transform: rotateY(180deg);
+    }
+
+    .flip-scene.is-read .flip-front {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    /* === АККОРДЕОН (Раскрывающиеся списки / спойлеры) === */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .accordion-item.is-open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-item.is-open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-chevron {
+      transition: transform 0.28s ease;
+    }
+
+    /* Плавное появление вкладок */
+    .fade-in {
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Модальное окно чтения главы */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      transform: translateY(28px) scale(0.98);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Аккуратный скроллбар */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c1210;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #253830;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-amber-200">
+
+  <div class="archive-grid-bg"></div>
+
+  <!-- Главный контейнер приложения -->
+  <div class="relative z-10 max-w-2xl mx-auto px-4 pt-5 pb-12">
+
+    <!-- ШАПКА: Название, описание и интерактивный счетчик прогресса -->
+    <header class="bg-archive-surface/90 backdrop-blur-md border border-archive-border rounded-3xl p-5 shadow-xl mb-5">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold tracking-wider uppercase mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Интерактивный архив
+          </div>
+          <h1 id="app-title" class="font-display text-2xl sm:text-3xl font-bold text-archive-text leading-tight">
+            Солнечный Рубеж
+          </h1>
+        </div>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-amber-400/20 border border-amber-400/30 flex items-center justify-center shrink-0">
+          <!-- Иконка солнца и ростка (solarpunk) -->
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </div>
+      </div>
+
+      <p id="app-subtitle" class="text-sm text-archive-muted leading-relaxed mb-4">
+        Нажимай на карточки, чтобы переворачивать их и узнавать детали глав. Всё дополнительное прячется в удобные спойлеры.
+      </p>
+
+      <!-- Счетчик прогресса чтения -->
+      <div class="bg-archive-bg/80 border border-archive-border/80 rounded-2xl p-3">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="text-archive-muted font-medium">Прогресс изучения сюжета</span>
+          <span id="progress-label" class="font-display font-bold text-amber-300">Прочитано глав: 0 / 4</span>
+        </div>
+        <div class="w-full h-2.5 bg-archive-card rounded-full overflow-hidden border border-archive-border/50">
+          <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 transition-all duration-500 ease-out"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- НАВИГАЦИЯ: Вкладки -->
+    <nav class="grid grid-cols-2 gap-2 p-1.5 bg-archive-surface/90 border border-archive-border rounded-2xl mb-6 sticky top-2 z-20 backdrop-blur-md">
+      <button
+        id="tab-chapters"
+        type="button"
+        onclick="switchTab('chapters')"
+        class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600/30 to-amber-500/20 text-archive-text border border-emerald-500/40 shadow-sm"
+      >
+        <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+        </svg>
+        Главы сюжета
+      </button>
+      <button
+        id="tab-lore"
+        type="button"
+        onclick="switchTab('lore')"
+        class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 text-archive-muted border border-transparent hover:text-archive-text"
+      >
+        <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4"></path>
+          <path d="M12 8h.01"></path>
+        </svg>
+        Доп. лор / Заметки
+      </button>
+    </nav>
+
+    <!-- РАЗДЕЛ 1: ГЛАВЫ СЮЖЕТА (Сетка переворачивающихся 3D-карточек) -->
+    <main id="view-chapters" class="fade-in">
+      <div id="chapters-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Карточки генерируются автоматически из STORY_DATA -->
+      </div>
+
+      <!-- Кнопка сброса прогресса (на всякий случай) -->
+      <div class="mt-6 text-center">
+        <button
+          type="button"
+          onclick="resetProgress()"
+          class="text-xs text-archive-muted hover:text-amber-300 underline underline-offset-4 transition-colors py-2 px-3"
+        >
+          Сбросить отметки о прочтении
+        </button>
+      </div>
+    </main>
+
+    <!-- РАЗДЕЛ 2: ДОП. ЛОР / ЗАМЕТКИ (Раскрывающиеся списки-спойлеры) -->
+    <section id="view-lore" class="hidden fade-in space-y-3">
+      <div class="text-xs text-archive-muted px-1 mb-2">
+        Нажимай на любой пункт, чтобы раскрыть подробности. Не перегружай себя — читай только то, что нужно для отыгрыша.
+      </div>
+      <div id="lore-list" class="space-y-3">
+        <!-- Спойлеры генерируются автоматически из LORE_DATA -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Полный текст главы -->
+  <div id="chapter-modal" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="handleBackdropClick(event)">
+    <div class="modal-sheet w-full max-w-xl max-h-[88vh] bg-archive-surface border border-archive-border rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+      <!-- Шапка модального окна -->
+      <div class="p-5 pb-4 border-b border-archive-border flex items-start justify-between gap-3 bg-archive-card/70">
+        <div>
+          <div id="modal-chapter-num" class="text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-1">Глава 1</div>
+          <h2 id="modal-chapter-title" class="font-display text-xl font-bold text-archive-text leading-snug">Название главы</h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeModal()"
+          aria-label="Закрыть"
+          class="w-9 h-9 rounded-xl bg-archive-bg border border-archive-border flex items-center justify-center text-archive-muted hover:text-archive-text transition-colors shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Контент главы (текст + встроенные спойлеры) -->
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div id="modal-chapter-text" class="text-sm sm:text-[15px] text-archive-text/90 leading-relaxed whitespace-pre-line"></div>
+
+        <!-- Дополнительные спойлеры внутри главы -->
+        <div id="modal-chapter-spoilers-wrap" class="pt-2 border-t border-archive-border/70">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-3">
+            Дополнительные материалы к главе
+          </div>
+          <div id="modal-chapter-spoilers" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Подвал модального окна с кнопкой "Отметить прочитанным" -->
+      <div class="p-4 border-t border-archive-border bg-archive-card/80 flex items-center gap-3">
+        <button
+          id="modal-read-btn"
+          type="button"
+          onclick="toggleReadFromModal()"
+          class="flex-1 py-3 px-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2"
+        >
+          <!-- Текст и стиль меняются через JS -->
+        </button>
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="py-3 px-5 rounded-xl font-medium text-sm bg-archive-bg border border-archive-border text-archive-muted hover:text-archive-text transition-colors"
+        >
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ✏️ РЕДАКТИРУЙ ТОЛЬКО ЭТОТ БЛОК!
+    // Просто заменяй текст внутри кавычек на свой сюжет и лор.
+    // Не удаляй запятые, скобки и названия полей (id, title, summary и т.д.).
+    // =========================================================================
+
+    // Название и краткое вступление в самом верху приложения
+    const APP_INFO = {
+      title: "Солнечный Рубеж",
+      subtitle: "Архив сюжета нашей ролевой. Нажимай на карточки глав, чтобы перевернуть их, а дополнительный лор открывай по клику в спойлерах."
+    };
+
+    // Массив глав сюжета (4 карточки). Можно добавлять новые по такому же образцу!
+    const STORY_DATA = [
+      {
+        id: "ch1",
+        number: "Глава I",
+        title: "Пробуждение оранжерей",
+        tag: "Атмосфера • Завязка",
+        summary: "После долгой пыльной зимы купола верхнего яруса впервые открывают створки навстречу свету. Вместе с теплом приходят первые странные сигналы.",
+        fullText: `Спустя три года затишья главная оранжерея «Эдем-4» вновь запустила фотосинтетические реакторы. Стеклянные своды окрасились в мягкий янтарный оттенок, и жители нижних террас впервые увидели, как над городом распускаются световые паруса.
+
+Но радость оказалась недолгой: на старых частотах архива прозвучала короткая передача без подписи. В ней не было координат — только дата и название забытой станции на краю пустоши.
+
+Именно здесь пересекаются пути первых героев ролевой. Каждый получает свой повод подняться к верхнему шлюзу.`,
+        spoilers: [
+          {
+            title: "Деталь лора: Как работают световые паруса?",
+            content: "Огромные полотна из биополимера собирают солнечную энергию днем и мягко светятся изумрудным светом ночью, заменяя городу уличные фонари."
+          },
+          {
+            title: "Заметка для игроков (подсказка на отыгрыш)",
+            content: "Твой персонаж мог услышать сигнал случайно по старому радио, получить записку от знакомого техника или заметить мигание маяка с балкона."
+          }
+        ]
+      },
+      {
+        id: "ch2",
+        number: "Глава II",
+        title: "Шепот под корнями",
+        tag: "Тайна • Расследование",
+        summary: "Старая корневая сеть, питающая город водой, начинает менять маршрут. Экспедиция спускается в забытые технические сады.",
+        fullText: `Нижние уровни города редко видят прямой солнечный свет — сюда доходит только тепло от геотермальных труб и свет мха. Когда давление в магистралях упало на треть, старейшины списали это на износ.
+
+Однако те, кто спустился проверить клапаны, обнаружили, что живые фильтры буквально оплели запертую дверь архива времен Основания. Кто-то пытался открыть её совсем недавно.
+
+Внутри обнаружились не чертежи, а дневники первых садовников — и записи обрываются на полуслове.`,
+        spoilers: [
+          {
+            title: "Секретный факт: Почему дверь была закрыта?",
+            content: "По официальной версии, в том крыле случилась авария. На самом деле туда спрятали резервную карту всех оазисов за пределами города."
+          },
+          {
+            title: "Локация: Забытые технические сады",
+            content: "Влажный воздух, гигантские папоротники, свисающие с металлических арок, и тихий гул древних насосов."
+          }
+        ]
+      },
+      {
+        id: "ch3",
+        number: "Глава III",
+        title: "Караван золотого песка",
+        tag: "Путешествие • Конфликт",
+        summary: "Из-за рубежа приходит торговый караван, но вместо редких семян они привозят тревожные вести и закрытый контейнер.",
+        fullText: `Раз в сезон к южным воротам прибывают солнечные скифы — длинные гладкие судна, скользящие по барханам на магнитных подушках. Это всегда праздник: музыка, обмен историями и новые технологии.
+
+В этот раз караван пришел на неделю раньше срока и без флагов. Командир потребовал встречи с советом немедленно.
+
+На борту находится контейнер, который нельзя открывать на свету, и двое пассажиров, чьих имен нет ни в одном списке города.`,
+        spoilers: [
+          {
+            title: "Фракция: Хранители барханов",
+            content: "Кочевники-инженеры, которые живут вне куполов и знают, как чинить древние солнечные башни."
+          },
+          {
+            title: "Интрига главы",
+            content: "Любой персонаж может попытаться договориться с караваном раньше совета — или подслушать разговор у южных ворот."
+          }
+        ]
+      },
+      {
+        id: "ch4",
+        number: "Глава IV",
+        title: "Точка равновесия",
+        tag: "Кульминация • Выбор",
+        summary: "Перед городом встает выбор: остаться под надежной защитой куполов или открыть ворота и рискнуть ради новой жизни снаружи.",
+        fullText: `Все нити сходятся в зале Совета под главным куполом. Расшифрованный сигнал, старые дневники и груз каравана складываются в одну картину: старый мир не погиб — он просто перешел в спящий режим и ждет подтверждения.
+
+Решение нельзя отложить. Если запустить маяк сейчас, город увидят все, кто есть на горизонте — и друзья, и те, кого никто не ждал.
+
+Именно от действий и договоренностей персонажей в этой главе зависит, каким будет следующий сезон нашей ролевой.`,
+        spoilers: [
+          {
+            title: "Возможный исход А: Открытые ворота",
+            content: "Город становится центром нового союза оазисов. Впереди — эпоха экспедиций и новых персонажей."
+          },
+          {
+            title: "Возможный исход Б: Тихая защита",
+            content: "Купол остается скрытым, но ресурсы приходится распределять жестче, а тайные вылазки становятся еще опаснее."
+          }
+        ]
+      }
+    ];
+
+    // Дополнительный лор и заметки для второй вкладки (спойлеры)
+    const LORE_DATA = [
+      {
+        title: "🌍 Как устроен наш мир (коротко)",
+        content: "Действие происходит через пару веков после «Тихого перехода». Люди отказались от грязных заводов и живут в зеленых куполах-оазисах, где главные ценности — вода, солнечная энергия, редкие семена и знания прошлого."
+      },
+      {
+        title: "💰 Валюта и обмен",
+        content: "Бумажных денег нет. В ходу «лучи» — цифровые жетоны энергии, записанные на личные браслеты, а также бартер: редкие детали, лекарственные травы, книги и записи старого мира."
+      },
+      {
+        title: "⚙️ Технологии и ограничения",
+        content: "Есть голограммы, солнечный транспорт, умные оранжереи и легкие экзокостюмы. Нет космических перелетов, тяжелого лазерного оружия и мгновенного интернета между разными городами — связь идет через маяки и курьеров."
+      },
+      {
+        title: "📝 Памятка по правилам ролевой",
+        content: "1. Уважай других игроков и их персонажей.\n2. Не отписывай действия за чужих героев без разрешения.\n3. Если не знаешь, как войти в сюжет — просто напиши ведущему, мы быстро вплетем тебя в текущую главу!"
+      }
+    ];
+
+    // =========================================================================
+    // ДАЛЬШЕ ИДЕТ КОД РАБОТЫ ПРИЛОЖЕНИЯ (его можно не трогать)
+    // =========================================================================
+
+    const STORAGE_KEY = 'rp_archive_read_chapters_v1';
+    let readChapters = new Set();
+    let activeModalChapterId = null;
+
+    // Безопасное чтение и сохранение в localStorage
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            readChapters = new Set(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('Не удалось загрузить прогресс:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...readChapters]));
+      } catch (e) {
+        console.warn('Не удалось сохранить прогресс:', e);
+      }
+    }
+
+    // Инициализация Telegram Mini App
+    function initTelegram() {
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          const tg = window.Telegram.WebApp;
+          tg.ready();
+          tg.expand();
+          // Подстраиваем цвет заголовка окна Telegram под нашу тему
+          if (typeof tg.setHeaderColor === 'function') {
+            tg.setHeaderColor('#0c1210');
+          }
+          if (typeof tg.setBackgroundColor === 'function') {
+            tg.setBackgroundColor('#0c1210');
+          }
+        }
+      } catch (e) {
+        console.warn('Запущено вне Telegram WebApp:', e);
+      }
+    }
+
+    // Легкая вибрация (haptic feedback), если открыто в Telegram
+    function haptic(type = 'light') {
+      try {
+        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.(type);
+      } catch (e) {}
+    }
+
+    // Обновление счетчика и прогресс-бара сверху
+    function updateProgressUI() {
+      const total = STORY_DATA.length;
+      const done = readChapters.size;
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const label = document.getElementById('progress-label');
+      const bar = document.getElementById('progress-bar');
+
+      if (label) {
+        label.textContent = `Прочитано глав: ${done} / ${total}`;
+      }
+      if (bar) {
+        bar.style.width = `${percent}%`;
+      }
+    }
+
+    // Рендер карточек глав (3D flip cards)
+    function renderChapters() {
+      const grid = document.getElementById('chapters-grid');
+      if (!grid) return;
+
+      grid.innerHTML = STORY_DATA.map((ch) => {
+        const isRead = readChapters.has(ch.id);
+        return `
+          <div class="flip-scene ${isRead ? 'is-read' : ''}" data-id="${ch.id}" onclick="toggleCardFlip('${ch.id}', event)">
+            <div class="flip-card">
+              <!-- ЛИЦЕВАЯ СТОРОНА КАРТОЧКИ -->
+              <div class="flip-face flip-front">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-400/10 text-amber-300 border border-amber-400/25">
+                    ${ch.number}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isRead ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-archive-bg/70 text-archive-muted border border-archive-border'}">
+                    ${isRead ? '✓ Прочитано' : 'Не прочитано'}
+                  </span>
+                </div>
+
+                <div class="my-auto py-3">
+                  <h3 class="font-display text-xl font-bold text-archive-text leading-snug mb-2.5">
+                    ${ch.title}
+                  </h3>
+                  <div class="inline-flex items-center gap-1.5 text-xs text-emerald-300/90 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    ${ch.tag}
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-archive-muted pt-3 border-t border-archive-border/60">
+                  <span>Нажми, чтобы перевернуть</span>
+                  <svg class="w-4 h-4 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                    <path d="M16 16h5v5"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- ОБРАТНАЯ СТОРОНА КАРТОЧКИ -->
+              <div class="flip-face flip-back">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">${ch.number}</span>
+                    <span class="text-[11px] text-archive-muted">↩ Нажми на фон, чтобы вернуть</span>
+                  </div>
+                  <p class="text-sm text-archive-text/90 leading-relaxed line-clamp-5">
+                    ${ch.summary}
+                  </p>
+                </div>
+
+                <div class="space-y-2 pt-2">
+                  <button
+                    type="button"
+                    onclick="openChapterModal('${ch.id}', event)"
+                    class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-archive-bg font-bold text-xs sm:text-sm hover:brightness-110 transition-all shadow-md"
+                  >
+                    Читать полностью
+                  </button>
+                  <button
+                    type="button"
+                    onclick="toggleChapterRead('${ch.id}', event)"
+                    class="w-full py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                      isRead
+                        ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300'
+                        : 'bg-archive-bg/80 border-archive-border text-archive-text hover:border-amber-400/50 hover:text-amber-200'
+                    }"
+                  >
+                    ${isRead ? '✓ Отмечено как прочитанное' : '○ Отметить прочитанным'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Рендер аккордеонов (спойлеров) для доп. лора
+    function renderLore() {
+      const list = document.getElementById('lore-list');
+      if (!list) return;
+
+      list.innerHTML = LORE_DATA.map((item, idx) => createAccordionHTML(item.title, item.content, `lore-${idx}`)).join('');
+    }
+
+    // Универсальный шаблон раскрывающегося списка (спойлера)
+    function createAccordionHTML(title, content, id) {
+      return `
+        <div class="accordion-item bg-archive-surface/95 border border-archive-border rounded-2xl overflow-hidden transition-colors hover:border-emerald-500/40" id="acc-${id}">
+          <button
+            type="button"
+            onclick="toggleAccordion('acc-${id}')"
+            class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3"
+          >
+            <span class="font-semibold text-sm text-archive-text leading-snug">${title}</span>
+            <span class="w-7 h-7 rounded-lg bg-archive-bg border border-archive-border flex items-center justify-center shrink-0">
+              <svg class="accordion-chevron w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <div class="px-4 pb-4 pt-1 text-sm text-archive-muted leading-relaxed whitespace-pre-line border-t border-archive-border/50">
+                ${content}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAccordion(elementId) {
+      const el = document.getElementById(elementId);
+      if (el) {
+        el.classList.toggle('is-open');
+        haptic('light');
+      }
+    }
+
+    // Переворот карточки по клику/тапу
+    function toggleCardFlip(id, event) {
+      if (event.target.closest('button')) return;
+      const card = document.querySelector(`.flip-scene[data-id="${id}"]`);
+      if (card) {
+        card.classList.toggle('is-flipped');
+        haptic('light');
+      }
+    }
+
+    // Отметка главы как прочитанной
+    function toggleChapterRead(id, event) {
+      if (event) event.stopPropagation();
+
+      if (readChapters.has(id)) {
+        readChapters.delete(id);
+      } else {
+        readChapters.add(id);
+      }
+
+      haptic('medium');
+      saveProgress();
+      updateProgressUI();
+
+      // Сохраняем текущие перевернутые карточки, чтобы не сбрасывать их анимацию
+      const flippedIds = new Set(
+        [...document.querySelectorAll('.flip-scene.is-flipped')].map(el => el.dataset.id)
+      );
+      renderChapters();
+      flippedIds.forEach(fid => {
+        document.querySelector(`.flip-scene[data-id="${fid}"]`)?.classList.add('is-flipped');
+      });
+
+      if (activeModalChapterId === id) {
+        updateModalReadButton(id);
+      }
+    }
+
+    // Открытие модального окна с полным текстом главы
+    function openChapterModal(id, event) {
+      if (event) event.stopPropagation();
+      const ch = STORY_DATA.find(item => item.id === id);
+      if (!ch) return;
+
+      activeModalChapterId = id;
+      haptic('light');
+
+      document.getElementById('modal-chapter-num').textContent = ch.number;
+      document.getElementById('modal-chapter-title').textContent = ch.title;
+      document.getElementById('modal-chapter-text').textContent = ch.fullText;
+
+      const spoilersWrap = document.getElementById('modal-chapter-spoilers-wrap');
+      const spoilersContainer = document.getElementById('modal-chapter-spoilers');
+
+      if (ch.spoilers && ch.spoilers.length > 0) {
+        spoilersWrap.classList.remove('hidden');
+        spoilersContainer.innerHTML = ch.spoilers
+          .map((sp, i) => createAccordionHTML(sp.title, sp.content, `mod-${id}-${i}`))
+          .join('');
+      } else {
+        spoilersWrap.classList.add('hidden');
+        spoilersContainer.innerHTML = '';
+      }
+
+      updateModalReadButton(id);
+      document.getElementById('chapter-modal').classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateModalReadButton(id) {
+      const btn = document.getElementById('modal-read-btn');
+      const isRead = readChapters.has(id);
+
+      if (isRead) {
+        btn.className = 'flex-1 py-3 px-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 bg-emerald-500/20 border border-emerald-500/50 text-emerald-300';
+        btn.innerHTML = '✓ Прочитано (снять отметку)';
+      } else {
+        btn.className = 'flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-amber-400 text-archive-bg shadow-lg';
+        btn.innerHTML = 'Отметить прочитанным';
+      }
+    }
+
+    function toggleReadFromModal() {
+      if (activeModalChapterId) {
+        toggleChapterRead(activeModalChapterId);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('chapter-modal').classList.remove('is-open');
+      document.body.style.overflow = '';
+      activeModalChapterId = null;
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target.id === 'chapter-modal') {
+        closeModal();
+      }
+    }
+
+    // Переключение вкладок
+    function switchTab(tab) {
+      haptic('light');
+      const chView = document.getElementById('view-chapters');
+      const loreView = document.getElementById('view-lore');
+      const chBtn = document.getElementById('tab-chapters');
+      const loreBtn = document.getElementById('tab-lore');
+
+      const activeClasses = 'tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600/30 to-amber-500/20 text-archive-text border border-emerald-500/40 shadow-sm';
+      const inactiveClasses = 'tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 text-archive-muted border border-transparent hover:text-archive-text';
+
+      if (tab === 'chapters') {
+        chView.classList.remove('hidden');
+        loreView.classList.add('hidden');
+        chBtn.className = activeClasses;
+        loreBtn.className = inactiveClasses;
+      } else {
+        chView.classList.add('hidden');
+        loreView.classList.remove('hidden');
+        loreBtn.className = activeClasses;
+        chBtn.className = inactiveClasses;
+      }
+    }
+
+    // Сброс всех отметок
+    function resetProgress() {
+      readChapters.clear();
+      saveProgress();
+      updateProgressUI();
+      renderChapters();
+      haptic('medium');
+    }
+
+    // Запуск при загрузке страницы
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('app-title').textContent = APP_INFO.title;
+      document.getElementById('app-subtitle').textContent = APP_INFO.subtitle;
+
+      initTelegram();
+      loadProgress();
+      renderChapters();
+      renderLore();
+      updateProgressUI();
+    });
+  </script>
+</body>
+</html>
